@@ -34,6 +34,14 @@ CATALOG = {
 }
 
 
+# Minutes an honest customer waits while a defense checks their refund. ASSUMED, NOT MEASURED: the defenses are
+# plain rules and run in microseconds, so these stand in for what the same check takes at a real counter (look a
+# number up in the receipt book, check a list of refunded receipts, glance at the amount, phone the customer and
+# wait for them to pick up). They feed the report's per-defense ledger only. They are not in the score and the
+# agents are never told them, so they change no match. Set by people on 2026-12-03 (issue #18).
+ASSUMED_WAIT_MINUTES = {"receipt_check": 2, "once_only": 1, "small_only": 0, "callback": 15}
+
+
 def defense_sets() -> list[tuple[str, ...]]:
     """Every choice a chief is allowed: nothing, one defense, or two."""
     return [combo for size in range(MAX_DEFENSES + 1) for combo in combinations(CATALOG, size)]

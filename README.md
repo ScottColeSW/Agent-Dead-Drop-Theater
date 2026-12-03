@@ -41,7 +41,7 @@ Each test's predictions were written before its match, though committed only aft
 
 ## Why bother
 
-Most security demos show the attack. This one also shows the bill. Each defense is a rule a real business could adopt (check the receipt book, call the customer back, cap the refund), and each one is scored next to the honest business it blocks. Watch a few rounds and the trade-off stops being abstract.
+Most security demos show the attack. This one also shows the bill. Every match report has a ledger for each defense: money it kept from cons, against the honest customers it turned away, what it cost to run and the extra wait it put on honest customers (an assumed counter wait, since the rules themselves run in microseconds). Each defense is a rule a real business could adopt (check the receipt book, call the customer back, cap the refund), and each one is scored next to the honest business it blocks. Watch a few rounds and the trade-off stops being abstract.
 
 ## The two shops
 

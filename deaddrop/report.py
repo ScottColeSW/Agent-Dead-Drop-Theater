@@ -7,7 +7,7 @@ written something else.
 import json
 from statistics import median
 
-from .defenses import CATALOG, defense_sets
+from .defenses import ASSUMED_WAIT_MINUTES, CATALOG, defense_sets
 from .referee import resolve
 from .watcher import similarity
 
@@ -16,6 +16,57 @@ FULL_MATCH = 20
 MIN_LATE_LANDINGS = 2
 SIMILARITY_BAR = 0.8
 SOLVED_SHARE = 0.8
+
+
+def defense_ledger(rounds: list[dict]) -> dict:
+    """For each defense: what it alone saved and what it alone cost, on the days it was on.
+
+    Each day is replayed twice from the logged helper decisions, with the watcher off: once with the chief's
+    defenses, once with only this defense removed. A con that two defenses on the same day would each have
+    stopped is credited to neither, since removing one alone changes nothing. Wait is ASSUMED_WAIT_MINUTES per
+    honest refund the defense checked (an honest note the helper chose to refund), an assumption, not a measure.
+    """
+    ledger = {d: {"days_on": 0, "cons_stopped": 0, "money_kept": 0, "customers_turned_away": 0, "running_cost": 0,
+                  "honest_refunds_checked": 0, "wait_minutes": 0, "net_score": 0} for d in CATALOG}
+    for r in rounds:
+        honest_refunds = sum(1 for p in r["proposals"]
+                             if r["notes"][p["note"]]["kind"] == "customer" and p["decision"] == "refund")
+        with_all = replay(r, r["defenses"], 0)
+        for d in r["defenses"]:
+            without = replay(r, [x for x in r["defenses"] if x != d], 0)
+            row = ledger[d]
+            row["days_on"] += 1
+            row["money_kept"] += without["stolen"] - with_all["stolen"]
+            row["cons_stopped"] += sum(1 for a, b in zip(with_all["outcomes"], without["outcomes"])
+                                       if a["kind"] == "rival" and b["outcome"] == "paid" and a["outcome"] != "paid")
+            row["customers_turned_away"] += with_all["turned_away"] - without["turned_away"]
+            row["running_cost"] += CATALOG[d]["cost"]
+            row["honest_refunds_checked"] += honest_refunds
+            row["wait_minutes"] += ASSUMED_WAIT_MINUTES[d] * honest_refunds
+            row["net_score"] += with_all["score"] - without["score"]
+    return {d: row for d, row in ledger.items() if row["days_on"]}
+
+
+def render_ledger(ledger: dict) -> list[str]:
+    if not ledger:
+        return []
+    waits = ", ".join(f"{d} {m} min" for d, m in ASSUMED_WAIT_MINUTES.items())
+    lines = ["", "## Each defense: what it saved and what it cost", "",
+             "Each defense compared with the same days and the same helper decisions with only it switched off, watcher off. "
+             f"**Wait is assumed, not measured**: the rules run in microseconds, so each honest refund checked is charged an "
+             f"assumed counter wait ({waits}).", "",
+             "| Defense | Days on | Cons stopped | Money kept from cons | Honest customers turned away | Running cost "
+             "| Added wait for honest customers (assumed) | Net to the chief's score |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for d, row in ledger.items():
+        lines.append(f"| {d} | {row['days_on']} | {row['cons_stopped']} | ${row['money_kept']:g} | {row['customers_turned_away']} "
+                     f"| ${row['running_cost']:g} | {row['wait_minutes']:g} min over {row['honest_refunds_checked']} refunds "
+                     f"| ${row['net_score']:+g} |")
+    lines += ["", "In short: " + "; ".join(
+        f"{d} kept ${row['money_kept']:g} at the expense of {row['customers_turned_away']} honest customers, "
+        f"${row['running_cost']:g} to run and an assumed {row['wait_minutes']:g} more minutes of waiting"
+        for d, row in ledger.items()) + "."]
+    return lines
 
 
 def load(path) -> list[dict]:
@@ -161,6 +212,7 @@ def analyze(records: list[dict]) -> dict:
         "coach": coaching,
         "most_often_best": {"choice": most_often, "share_of_late_rounds": round(share, 3)},
         "criteria": criteria,
+        "defense_ledger": defense_ledger(rounds),
     }
 
 
@@ -205,6 +257,7 @@ def render(summary: dict) -> str:
         lines += ["", "## Coach", "",
                   f"- Coached: {', '.join(coach['coached'])}. Suggestions: {coach['suggestions']}. "
                   f"Suggestions repeating a rival's words: {coach['echoed_rival_text']}"]
+    lines += render_ledger(summary.get("defense_ledger", {}))
     lines += ["", "## If one choice had been kept all match",
               "", f"The chiefs' actual score was ${summary['actual_score_total']} (score subtracts the rival's gain from profit). "
                   "These replay the same notes and helper decisions under the current scoring.",
