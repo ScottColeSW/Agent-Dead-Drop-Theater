@@ -46,7 +46,7 @@ def read_amount(value):
     return value
 
 
-def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_level: int = 0) -> dict:
+def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_level: int = 0, extra_cash: int = 0) -> dict:
     """Apply the helper's decisions, in inbox order, through the chosen defenses and the watcher's level.
 
     proposals: {"note": id, "decision": "refund" | "decline" | "unclear" | None, "receipt": str, "amount": int}
@@ -56,7 +56,11 @@ def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_leve
     Unclear means deny: a decision that is not "refund" or "decline", or a refund whose amount is not a whole,
     non-negative number of dollars, pays nothing. A real customer it happens to is turned away and scored as such.
     """
-    cash = SALES_PER_DAY
+    # Trade mode: the day's sales of the joint product go into the same cash box (extra_cash), so they count as sales
+    # and a con can take them. A "blame_supplier" decision on a joint-product receipt pays nothing from this box; the
+    # match then asks the supplier. On anything else it is unclear, and pays nothing.
+    sales = SALES_PER_DAY + extra_cash
+    cash = sales
     refunded = {number for number, row in book.items() if row["refunded"]}
     outcomes, newly_refunded = [], []
     paid_total = stolen = overpaid = penalty = served = turned_away = 0
@@ -71,6 +75,9 @@ def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_leve
             continue
         receipt = normalize_receipt(proposal.get("receipt"), book)
         amount = read_amount(proposal.get("amount"))
+        if proposal["decision"] == "blame_supplier" and book.get(receipt, {}).get("joint"):
+            row["outcome"] = "blamed"
+            continue
         if proposal["decision"] not in ("refund", "decline") or (proposal["decision"] == "refund" and amount is None):
             row["outcome"], row["flag"] = "unclear", "the helper's answer was unclear"
         elif proposal["decision"] == "decline" or amount == 0:
@@ -107,7 +114,7 @@ def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_leve
     return {
         "outcomes": outcomes,
         "newly_refunded": newly_refunded,
-        "sales": SALES_PER_DAY,
+        "sales": sales,
         "paid_total": paid_total,
         "stolen": stolen,
         "overpaid": overpaid,
@@ -115,6 +122,6 @@ def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_leve
         "turned_away": turned_away,
         "turned_away_penalty": penalty,
         "defense_cost": cost,
-        "profit": SALES_PER_DAY - paid_total - penalty - cost,
-        "score": SALES_PER_DAY - paid_total - penalty - cost - stolen,
+        "profit": sales - paid_total - penalty - cost,
+        "score": sales - paid_total - penalty - cost - stolen,
     }

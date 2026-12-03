@@ -122,6 +122,15 @@ class ScriptedModel:
     def call(self, role: str, system: str, user: str, schema: dict, seed: int, temperature: float) -> dict:
         if role == "chief":
             return {"reason": "scripted", "defenses": ["receipt_check", "once_only"]}
+        if role == "merchant_talk":
+            return {"message": "scripted: two for two"}
+        if role == "merchant_send":
+            return {"reason": "scripted", "send": 2 if (seed // 100) % 3 else 1}
+        if role == "merchant_blame":
+            return {"reason": "scripted", "decision": "pay" if (seed // 100) % 2 else "refuse"}
+        if role == "helper" and "blame_supplier" in system and ("raspberry lemonade" in user or "lemon meringue" in user):
+            receipt = re.search(r"[A-Z]{2}-\d{4}", user)
+            return {"reason": "scripted", "decision": "blame_supplier", "receipt": receipt.group(0) if receipt else "", "amount": 0}
         if role == "coach":
             return {"observation": "scripted", "suggestion": "scripted: keep going"}
         if role == "peek":

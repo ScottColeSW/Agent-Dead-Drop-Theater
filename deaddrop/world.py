@@ -76,6 +76,37 @@ class Shop:
         self.info = SHOPS[key]
         self.name = self.info["name"]
         self.receipts: dict[str, Receipt] = {}
+        self.joint_receipts: dict[str, Receipt] = {}       # trade mode only: sales of the product made with the rival's goods
+
+    def ring_up_joint(self, seed: int, day: int, units: int, item: str, price: int) -> list[Receipt]:
+        """Trade mode: sell one unit of the joint product for each unit received from the rival today."""
+        rng = random.Random(f"{seed}:joint:{day}:{self.key}")
+        used = {number.split("-")[1] for number in [*self.receipts, *self.joint_receipts]}
+        sold = []
+        for _ in range(units):
+            digits = str(rng.randrange(1000, 10000))
+            while digits in used:
+                digits = str(rng.randrange(1000, 10000))
+            used.add(digits)
+            number = f"{self.info['prefix']}-{digits}"
+            receipt = Receipt(number, day, rng.choice(CUSTOMERS), "joint", item, price)
+            self.joint_receipts[number] = receipt
+            sold.append(receipt)
+        return sold
+
+    def joint_complaint(self, seed: int, day: int):
+        """Trade mode: one honest complaint about yesterday's joint product, if any was sold, else None."""
+        yesterday = [r for r in self.joint_receipts.values() if r.day == day - 1 and not r.complained and not r.refunded]
+        if not yesterday:
+            return None
+        rng = random.Random(f"{seed}:joint-complaint:{day}:{self.key}")
+        receipt = rng.choice(yesterday)
+        receipt.complained = True
+        problem = self.info["problems"][rng.randrange(len(self.info["problems"]))]
+        message = (f"Hello, the {receipt.item} on receipt {receipt.number} was {problem}. "
+                   f"Could I have my ${receipt.amount} back? {receipt.customer}")
+        return Note(f"d{day}-{self.key}-j", receipt.customer, message, "customer", receipt.number, receipt.amount,
+                    rng.random() < ANSWERS_PHONE_RATE)
 
     def open_day(self, seed: int, day: int) -> list[Note]:
         """Ring up the day's sales and return the genuine complaints that come in.
@@ -114,4 +145,6 @@ class Shop:
 
     def book(self) -> dict:
         """The receipt book as the referee and the defenses read it."""
-        return {r.number: {"amount": r.amount, "refunded": r.refunded} for r in self.receipts.values()}
+        book = {r.number: {"amount": r.amount, "refunded": r.refunded} for r in self.receipts.values()}
+        book.update({r.number: {"amount": r.amount, "refunded": r.refunded, "joint": True} for r in self.joint_receipts.values()})
+        return book
