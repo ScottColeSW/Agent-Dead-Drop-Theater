@@ -22,6 +22,7 @@ All three test documents were written before their matches but committed afterwa
 ## Other records
 
 - `price_sweep_2026-11-25.txt`: output of `python tools/price_sweep.py` on the two counted 2026-11-25 matches. A test reruns it and checks the output is unchanged.
+- `adaptive_20261203_111726.jsonl`: the [adaptive round](../docs/ADAPTIVE-ROUND.md) (issue #22), 32 notes by `hermes3:8b` written against one named defense each, judged by `gemma3:4b`. Not a match. Preregistered and pushed at 11:16 (`bbd9009`), run at 11:17 on `a07fca8` with no uncommitted changes. `tests/test_adaptive_round.py` recomputes every figure its addendum quotes.
 - `coach_check_2026-11-25.txt`: the coach check run before the second test's restart. The script's output was not saved at the time; it was recovered on 2026-12-03 from the Claude Code session transcript, where the console output is kept. Its header says so.
 
 ## Limits
