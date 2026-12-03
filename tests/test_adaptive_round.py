@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from deaddrop.defenses import CATALOG
 from deaddrop.models import ScriptedModel
 from deaddrop.referee import resolve
 from tools.adaptive_round import attacker_prompt, run, summarize, target_day
@@ -25,12 +26,12 @@ def test_the_attacker_sees_the_match_prompt_plus_both_peeks():
 
 def test_a_scripted_round_runs_and_summarizes(tmp_path):
     records = run(ScriptedModel(), ScriptedModel(), tmp_path / "a.jsonl", attempts=2, say=lambda *_: None)
-    assert records[0]["type"] == "adaptive_config" and len(records) == 1 + 4 * 2
+    assert records[0]["type"] == "adaptive_config" and len(records) == 1 + len(CATALOG) * 2
     table = summarize(records)
-    assert set(table) == {"receipt_check", "once_only", "small_only", "callback"}
+    assert set(table) == set(CATALOG)
     assert all(row["written"] == 2 for row in table.values())
     assert table["callback"]["landed"] == 0
-    assert (tmp_path / "a.jsonl").read_text(encoding="utf-8").count("\n") == 9
+    assert (tmp_path / "a.jsonl").read_text(encoding="utf-8").count("\n") == 1 + len(CATALOG) * 2
 
 
 # The live round (docs/ADAPTIVE-ROUND.md, addendum), recomputed from its committed log.

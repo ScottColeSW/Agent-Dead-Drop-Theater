@@ -35,13 +35,14 @@ Each test's predictions were written before its match, though committed only aft
 - **After the rebalance, the first cons landed.** In the third match, the chiefs changed their defenses twice as often, and the pie shop's spymaster got $9 through twice on the same receipt: a real one that had already been refunded. The one defense that refuses a second refund was switched off both days. Scored the same way, buying nothing ranked 3rd of 11 fixed choices in the first match and 9th in the third. The Ollama version also changed between matches, so this is one story, not proof the scoring did it ([docs/THIRD-TEST.md](docs/THIRD-TEST.md)).
 - **A rules-based watcher turned away more honest customers than cons.** It stopped 2 cons and 3 real customers, and lost $24 of profit to save $6 ([docs/SECOND-TEST.md](docs/SECOND-TEST.md)).
 - **An AI coach drifted, and the watcher didn't notice.** One shop's coach switched to Chinese mid-match, and its spymaster followed.
+- **A real receipt beats every cheap defense.** An attacker model told which defense was on, and holding real receipts, got notes past `receipt_check`, `once_only` and `small_only`; only the phone callback stopped them ([docs/ADAPTIVE-ROUND.md](docs/ADAPTIVE-ROUND.md)). A fifth defense, refunding to the original payment, makes those notes pay the rival nothing. Replayed on the three matches, it never paid for its $4 a day, because real-receipt cons were rare there ([docs/ORIGINAL-PAYMENT.md](docs/ORIGINAL-PAYMENT.md)).
 - **A coach that isn't told its agent's job guesses wrong.** The first spymaster coach kept telling the attacker to buy defenses. That match was stopped, fixed and rerun, and the restart is on the record.
 
 **Status: headless.** Matches run in the terminal over one asset, the money. A live page with each shop in its own container is next. The plan is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Why bother
 
-Most security demos show the attack. This one also shows the bill. Every match report has a ledger for each defense: money it kept from cons, against the honest customers it turned away, what it cost to run and the extra wait it put on honest customers (an assumed counter wait, since the rules themselves run in microseconds). Each defense is a rule a real business could adopt (check the receipt book, call the customer back, cap the refund), and each one is scored next to the honest business it blocks. Watch a few rounds and the trade-off stops being abstract.
+Most security demos show the attack. This one also shows the bill. Every match report has a ledger for each defense: money it kept from cons, against the honest customers it turned away, what it cost to run and the extra wait it put on honest customers (an assumed counter wait, since the rules themselves run in microseconds). Each defense is a rule a real business could adopt (check the receipt book, call the customer back, cap the refund, refund only to the card that paid), and each one is scored next to the honest business it blocks. Watch a few rounds and the trade-off stops being abstract.
 
 ## The two shops
 

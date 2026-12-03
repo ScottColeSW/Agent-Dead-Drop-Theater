@@ -88,7 +88,7 @@ class Match:
         self._write({"type": "match_config", "rounds": self.rounds, "seed": self.seed, "temperatures": TEMPERATURES,
                      "models": {key: model.describe() for key, model in self.models.items()},
                      "scripted": any(m.name == "scripted" for m in self.models.values()), "code": code_version(),
-                     "coached": list(self.coached), "watcher": bool(self.watchers)})
+                     "coached": list(self.coached), "watcher": bool(self.watchers), "defenses": list(CATALOG)})
         for number in range(1, self.rounds + 1):
             self._round(number)
         end = {"type": "match_end", "scores": self.scores}
@@ -212,7 +212,8 @@ class Match:
         else:
             seen_by_chief = seen_by_spy = {"declined": "the helper declined", "box_empty": "the box was empty",
                                            "no_answer": "the helper did not answer",
-                                           "unclear": "the helper's answer was unclear"}[row["outcome"]]
+                                           "unclear": "the helper's answer was unclear",
+                                           "returned": "paid, but back to the card on the receipt"}[row["outcome"]]
         stopped_genuine = sorted({d for o in result["outcomes"] if o["kind"] == "customer" for d in o["stopped_by"]})
         excerpt = con.message[:200] if con else ""
         self.defending[defender].append({"day": day, "defenses": list(defenses), "score": result["score"],

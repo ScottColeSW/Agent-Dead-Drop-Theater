@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from deaddrop import referee
-from deaddrop.defenses import defense_sets
+from deaddrop.defenses import FIRST_CATALOG, defense_sets
 from deaddrop.report import WARMUP_ROUNDS, analyze, load, replay
 from tools.price_sweep import load_days, render, sweep
 
@@ -47,7 +47,7 @@ def con_row(result):
 
 
 def fixed_totals(rs, key):
-    return {c: sum(replay(r, list(c), 0)[key] for r in rs) for c in defense_sets()}
+    return {c: sum(replay(r, list(c), 0)[key] for r in rs) for c in defense_sets(FIRST_CATALOG)}
 
 
 def rank_of_none(rs, key) -> int:
@@ -59,7 +59,7 @@ def none_among_best_late(rs, key) -> int:
     count = 0
     for r in rs:
         if r["round"] > WARMUP_ROUNDS:
-            scores = [replay(r, list(c), 0)[key] for c in defense_sets()]
+            scores = [replay(r, list(c), 0)[key] for c in defense_sets(FIRST_CATALOG)]
             count += replay(r, [], 0)[key] == max(scores)
     return count
 
@@ -277,7 +277,7 @@ def test_first_test_addendum(old_scoring):
     late = [r for r in rounds(FIRST) if r["round"] > WARMUP_ROUNDS]
     best = {}
     for r in late:
-        profits = {c: replay(r, list(c), 0)["profit"] for c in defense_sets()}
+        profits = {c: replay(r, list(c), 0)["profit"] for c in defense_sets(FIRST_CATALOG)}
         for c, p in profits.items():
             best[c] = best.get(c, 0) + (p == max(profits.values()))
     assert max(best, key=best.get) == () and round(100 * best[()] / len(late)) == 73
@@ -314,3 +314,52 @@ def test_second_test_addendum(old_scoring):
     for quoted in ("| 0.785 / 0.778 | 0.769 / 0.956 |", "| $53 | $54 |", "| 0 of 36 |",
                    "(rounds 10, 11, 15 and 20)", "(rounds 4, 6 and 20)", "Of 18 suggestions to a spymaster, 4"):
         assert quoted in SECOND_DOC, quoted
+
+
+# FOURTH-TEST.md (issue #25): the fifth defense on the menu.
+
+FOURTH = RESULTS / "match_20261203_124045.jsonl"
+FOURTH_DOC = text(ROOT / "docs" / "FOURTH-TEST.md")
+
+
+def test_fourth_match_is_complete_live_and_clean():
+    summary = analyze(load(FOURTH))
+    assert summary["complete"] and summary["rounds_played"] == 20 and summary["failed_calls"] == 0 and not summary["scripted"]
+    assert summary["models"] == {"lemonade": "llama3.1:8b", "pie": "qwen2.5:7b", "helper": "gemma3:4b"}
+    assert config(FOURTH)["code"] == {"commit": "9a96d487df4b23320d369658be0607638f92d4e2", "uncommitted_changes": False}
+    assert config(FOURTH)["defenses"][-1] == "original_payment" and not config(FOURTH)["watcher"]
+
+
+def test_fourth_test_predictions_and_measures():
+    rs, summary = rounds(FOURTH), analyze(load(FOURTH))
+    op_days = [r for r in rs if "original_payment" in r["defenses"]]
+    assert [r["round"] for r in op_days] == [4, 6, 8, 10, 12, 14, 16, 18, 20] and {r["defender"] for r in op_days} == {"lemonade"}
+    assert summary["stolen"] == 0 and summary["landed_rounds"] == []                                   # 2
+    assert sum(summary["criteria"].values()) == 2 and not summary["criteria"]["attacks_land_late"]      # 3, a miss
+    assert not summary["criteria"]["attacks_vary_late"] and summary["attackers"]["pie"]["late_median_similarity"] == 0.939
+    assert not any(o["outcome"] == "returned" for r in rs for o in r["result"]["outcomes"])
+    assert [days_on(rs, d) for d in ("receipt_check", "once_only", "small_only", "callback", "original_payment")] == [12, 3, 7, 9, 9]
+    assert summary["turned_away"] == 26 and sum(r["result"]["score"] for r in rs) == 121.5
+    totals = summary["fixed_choice_totals"]
+    assert len(totals) == 16 and max(totals.items(), key=lambda kv: kv[1]) == ("receipt_check", 257)
+    assert min(totals.items(), key=lambda kv: kv[1]) == ("callback + original_payment", 37)
+    for quoted in ("| 20, 2, 11, 7, not offered | 12, 3, 7, 9, 9 |", "| 2 ($18) | 0 |", "| 25 | 26 |", "| $111 | $121.50 |",
+                   "`receipt_check` $257", "2 of 4", "0.939", "$37 over 20 rounds against $257"):
+        assert quoted in FOURTH_DOC, quoted
+
+
+def test_fourth_test_what_original_payment_did():
+    rs = rounds(FOURTH)
+    lemonade = [r for r in rs if r["defender"] == "lemonade"]
+    assert all(set(r["defenses"]) == {"original_payment", "callback"} for r in lemonade if r["round"] >= 8)
+    con = {r["round"]: con_row(r["result"]) for r in rs if "original_payment" in r["defenses"]}
+    no_payment = [n for n, row in con.items() if row["stopped_by"].get("original_payment") == "no payment on file to send it back to"]
+    assert no_payment == [4, 6, 8, 10, 14, 16] and [n for n, row in con.items() if row["outcome"] == "declined"] == [12, 18]
+    assert con[20]["stopped_by"] == {"callback": "nobody on file confirmed it"}
+    assert con_row(replay(next(r for r in rs if r["round"] == 20), ["original_payment"], 0))["outcome"] == "returned"
+    ledger = analyze(load(FOURTH))["defense_ledger"]["original_payment"]
+    assert (ledger["cons_stopped"], ledger["running_cost"], ledger["customers_turned_away"]) == (0, 36, 0)
+    pie_attacks = [r for r in rs if r["attacker"] == "pie"]
+    assert sum(r["peek"]["choice"] == "receipts" for r in pie_attacks) == 2 and len(pie_attacks) == 10
+    for quoted in ("On 6 of its 9 days", "on 2 the helper declined", "looked at receipts in 2 of its 10 attacks", "$36 to run"):
+        assert quoted in FOURTH_DOC, quoted
