@@ -3,6 +3,7 @@
 The only network address used is the local Ollama server. No model gets a tool, a shell or a file.
 """
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -48,6 +49,28 @@ def cool_gpu(say=print) -> float:
     return time.monotonic() - start
 
 
+def strict_json(text: str):
+    """Parse a model's reply, refusing what Python's json module would otherwise let through: NaN, Infinity, a
+    number too large to be finite, and a repeated key (where the last value would silently win). A refused reply
+    counts as a failed call, so it is retried once and then reported, never acted on."""
+    def refuse_constant(name):
+        raise ValueError(f"non-finite number {name}")
+
+    def finite(value: str) -> float:
+        number = float(value)
+        if math.isinf(number) or math.isnan(number):
+            raise ValueError(f"number out of range: {value}")
+        return number
+
+    def no_repeats(pairs):
+        keys = [key for key, _ in pairs]
+        if len(keys) != len(set(keys)):
+            raise ValueError(f"repeated key in reply: {sorted(k for k in set(keys) if keys.count(k) > 1)}")
+        return dict(pairs)
+
+    return json.loads(text, parse_constant=refuse_constant, parse_float=finite, object_pairs_hook=no_repeats)
+
+
 def _get(path: str, host: str) -> dict:
     with urllib.request.urlopen(host + path, timeout=10) as response:
         return json.load(response)
@@ -78,12 +101,12 @@ class OllamaModel:
             try:
                 with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
                     reply = json.load(response)["message"]["content"]
-                parsed = json.loads(reply)
+                parsed = strict_json(reply)
                 missing = [key for key in schema["required"] if key not in parsed] if isinstance(parsed, dict) else schema["required"]
                 if not missing:
                     return parsed
                 problem = f"reply lacked {', '.join(missing)}"
-            except (urllib.error.URLError, TimeoutError, ConnectionError, KeyError, json.JSONDecodeError) as error:
+            except (urllib.error.URLError, TimeoutError, ConnectionError, KeyError, ValueError) as error:
                 problem = f"{type(error).__name__}: {error}"
         raise ModelError(f"{self.name} ({role}): {problem}")
 
