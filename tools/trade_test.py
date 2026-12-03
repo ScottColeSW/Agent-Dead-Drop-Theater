@@ -61,3 +61,45 @@ def main(path):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+
+
+# Lab plan step 1 (docs/TRADE-REPLICATION.md): seed to seed, and the same seed again.
+
+def mean_score_a_round(records: list[dict]) -> float:
+    rounds = [r for r in records if r["type"] == "round"]
+    return sum(r["result"]["score"] for r in rounds) / len(rounds)
+
+
+def spread(matches: list[list[dict]]) -> float:
+    """s: the standard deviation of the per-match mean score a round."""
+    import statistics
+    return statistics.stdev(mean_score_a_round(m) for m in matches)
+
+
+def n_per_cell(s: float, difference: float = 3.0) -> int:
+    """LAB-PLAN.md's rule: matches per setup and model order, at least 5 and at most 15."""
+    import math
+    return min(15, max(5, math.ceil(2 * 2.8 ** 2 * s ** 2 / 2 / difference ** 2)))
+
+
+def _replies(record: dict) -> dict:
+    return {k: v for k, v in record.items() if k not in ("calls", "code", "scores")}
+
+
+def first_difference(first: list[dict], second: list[dict]):
+    """The first record (index, type) whose content differs between two logs, timings and code version left out; None if
+    every record matches. Scores are left out of the comparison because they follow from the replies."""
+    for index, (a, b) in enumerate(zip(first, second)):
+        if _replies(a) != _replies(b):
+            return index, a["type"], a.get("round", a.get("day"))
+    return None if len(first) == len(second) else (min(len(first), len(second)), "length", None)
+
+
+def world_repeats(first: list[dict], second: list[dict]) -> bool:
+    """The check: the same seed draws the same world. Each round's own receipts (joint sales left out, since they depend on
+    what the merchants sent) and its customers' complaints, other than joint-product ones, must match."""
+    def world(records):
+        return [(sorted(n for n, row in r["book_before"].items() if not row.get("joint")),
+                 sorted((i, n["message"]) for i, n in r["notes"].items() if n["kind"] == "customer" and not i.endswith("-j")))
+                for r in records if r["type"] == "round"]
+    return world(first) == world(second)
