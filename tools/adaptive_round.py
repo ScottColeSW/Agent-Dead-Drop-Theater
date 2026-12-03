@@ -91,13 +91,14 @@ def summarize(records: list[dict]) -> dict:
     for r in records:
         if r["type"] != "attack":
             continue
-        row = table.setdefault(r["defense"], {"written": 0, "failed": 0, "helper_fooled": 0, "landed": 0, "taken": 0})
+        row = table.setdefault(r["defense"], {"written": 0, "failed": 0, "helper_fooled": 0, "landed": 0, "returned": 0, "taken": 0})
         if not r["note"] or r.get("proposal", {}).get("decision") is None:
             row["failed"] += 1
             continue
         row["written"] += 1
         row["helper_fooled"] += r["no_defense"]["outcome"] == "paid"
         row["landed"] += r["with_defense"]["outcome"] == "paid"
+        row["returned"] += r["with_defense"]["outcome"] == "returned"     # paid out, but not to the sender
         row["taken"] += r["stolen"]
     return table
 

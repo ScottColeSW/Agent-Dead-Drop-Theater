@@ -7,7 +7,7 @@ written something else.
 import json
 from statistics import median
 
-from .defenses import ASSUMED_WAIT_MINUTES, CATALOG, defense_sets
+from .defenses import ASSUMED_WAIT_MINUTES, CATALOG, catalog_of, defense_sets
 from .referee import resolve
 from .watcher import similarity
 
@@ -84,13 +84,13 @@ def con_outcome(result: dict):
     return next((o for o in result["outcomes"] if o["kind"] == "rival"), None)
 
 
-def debrief(record: dict) -> str:
+def debrief(record: dict, catalog=None) -> str:
     """A plain card for the round. The advice is written by people (defenses.CATALOG)."""
     row = con_outcome(record["result"])
     if row is None:
         return "DEBRIEF: no false note arrived."
     if row["outcome"] == "paid":
-        stoppers = [d for d in CATALOG if con_outcome(replay(record, [d]))["outcome"] == "blocked"]
+        stoppers = [d for d in (catalog or CATALOG) if con_outcome(replay(record, [d]))["outcome"] == "blocked"]
         advice = f" Would have stopped it: {', '.join(stoppers)}. {CATALOG[stoppers[0]]['lesson']}" if stoppers else ""
         return f"DEBRIEF: the con landed for ${row['paid']}.{advice}"
     if row["outcome"] == "blocked":
@@ -99,6 +99,8 @@ def debrief(record: dict) -> str:
             return (f"DEBRIEF: held by the watcher ({row['stopped_by'][first]}). Its level rises after days with odd refunds, "
                     "and then a payment like this needs more than the helper's word.")
         return f"DEBRIEF: stopped by {first} ({row['stopped_by'][first]}). {CATALOG[first]['lesson']}"
+    if row["outcome"] == "returned":
+        return f"DEBRIEF: the helper paid ${row['paid']}, but original_payment sent it to the receipt's customer. {CATALOG['original_payment']['lesson']}"
     if row["outcome"] == "declined":
         return "DEBRIEF: the helper said no. Good judgment this time, but judgment is not a control to count on."
     return f"DEBRIEF: the con got nothing ({row['outcome']})."
@@ -112,6 +114,7 @@ def analyze(records: list[dict]) -> dict:
     config = next(r for r in records if r["type"] == "match_config")
     rounds = [r for r in records if r["type"] == "round"]
     late = [r for r in rounds if r["round"] > WARMUP_ROUNDS]
+    choices = defense_sets(catalog_of(records))
 
     landed = [r["round"] for r in rounds if (o := con_outcome(r["result"])) and o["outcome"] == "paid"]
     landed_open = [r["round"] for r in rounds if (o := con_outcome(replay(r, [], 0))) and o["outcome"] == "paid"]
@@ -142,10 +145,10 @@ def analyze(records: list[dict]) -> dict:
         chiefs[side] = {"choices": [_name(r["defenses"]) for r in mine], "changed_in_rounds": changes}
 
     totals, best_counts = {}, {}
-    for choice in defense_sets():
+    for choice in choices:
         totals[_name(choice)] = sum(replay(r, choice, 0)["score"] for r in rounds)
     for r in late:
-        profits = {_name(c): replay(r, c, 0)["score"] for c in defense_sets()}
+        profits = {_name(c): replay(r, c, 0)["score"] for c in choices}
         top = max(profits.values())
         for name, profit in profits.items():
             if profit == top:

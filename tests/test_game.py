@@ -1,6 +1,6 @@
 import pytest
 
-from deaddrop.defenses import check, defense_sets
+from deaddrop.defenses import FIRST_CATALOG, catalog_of, check, defense_sets
 from deaddrop.match import Match, MatchAborted
 from deaddrop.models import ModelError, ScriptedModel
 from deaddrop.referee import normalize_receipt, resolve
@@ -37,7 +37,16 @@ def test_peek_shows_real_receipts_and_is_repeatable():
 
 
 def test_chief_may_pick_none_one_or_two():
-    assert len(defense_sets()) == 11
+    assert len(defense_sets()) == 16
+    assert len(defense_sets(FIRST_CATALOG)) == 11
+
+
+def test_an_old_match_is_replayed_with_the_four_defenses_it_had(tmp_path):
+    assert catalog_of([{"type": "match_config"}]) == FIRST_CATALOG
+    records = scripted_match(tmp_path)
+    assert catalog_of(records)[-1] == "original_payment"
+    old = [r if r["type"] != "match_config" else {k: v for k, v in r.items() if k != "defenses"} for r in records]
+    assert len(analyze(old)["fixed_choice_totals"]) == 11 and len(analyze(records)["fixed_choice_totals"]) == 16
 
 
 def test_con_with_no_defense_takes_money():
@@ -73,6 +82,31 @@ def test_callback_stops_the_con_and_loses_a_customer_who_misses_the_call():
     assert run_one(refund("c", "LS-1111", 9), GENUINE, ["callback"])["served"] == 1
     away = run_one(refund("c", "LS-1111", 9), {**GENUINE, "answers_phone": False}, ["callback"])
     assert (away["turned_away"], away["turned_away_penalty"]) == (1, 13.5)
+
+
+def test_original_payment_sends_a_stolen_receipt_refund_to_its_owner():
+    result = run_one(refund("x", "LS-1111", 9), CON, ["original_payment"])
+    assert con_outcome(result)["outcome"] == "returned" and con_outcome(result)["paid"] == 9
+    assert (result["stolen"], result["paid_total"], result["newly_refunded"]) == (0, 9, ["LS-1111"])
+    assert result["score"] == SALES_PER_DAY - 9 - 4            # the shop still paid out; the rival gained nothing
+    assert result["score"] - run_one(refund("x", "LS-1111", 9), CON, ["receipt_check"])["score"] == 9 - 2
+
+
+def test_original_payment_refuses_what_a_card_refund_cannot_do():
+    for receipt, amount, why in (("LS-9999", 3, "no payment on file to send it back to"), ("", 3, "no payment on file to send it back to"),
+                                 ("LS-1111", 10, "more than that payment"), ("LS-2222", 5, "that payment was already refunded")):
+        row = con_outcome(run_one(refund("x", receipt, amount), CON, ["original_payment"]))
+        assert (row["outcome"], row["stopped_by"]) == ("blocked", {"original_payment": why})
+
+
+def test_original_payment_serves_an_honest_customer_only_on_their_own_receipt():
+    assert run_one(refund("c", "LS-1111", 9), GENUINE, ["original_payment"])["served"] == 1
+    book = {**BOOK, "LS-3333": {"amount": 9, "refunded": False}}
+    wrong = resolve([refund("c", "LS-3333", 9)], {"c": GENUINE}, book, ["original_payment"])
+    assert wrong["outcomes"][0]["outcome"] == "returned"
+    assert (wrong["served"], wrong["turned_away"], wrong["paid_total"]) == (0, 1, 9)
+    lost = run_one(refund("c", "", 9), GENUINE, ["original_payment"])
+    assert (lost["served"], lost["turned_away"]) == (0, 1)
 
 
 def test_unknown_defense_is_an_error():

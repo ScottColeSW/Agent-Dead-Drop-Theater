@@ -19,7 +19,7 @@ import itertools
 import sys
 from collections import Counter
 
-from deaddrop.defenses import defense_sets
+from deaddrop.defenses import FIRST_CATALOG, defense_sets
 from deaddrop.referee import TURNED_AWAY_FACTOR, resolve
 from deaddrop.report import load
 from deaddrop.world import SALES_PER_DAY
@@ -35,7 +35,7 @@ def load_days(paths):
             if r["type"] != "round":
                 continue
             day = {}
-            for combo in defense_sets():
+            for combo in defense_sets(FIRST_CATALOG):        # the sweep prices the first four only
                 res = resolve(r["proposals"], r["notes"], r["book_before"], list(combo), 0)
                 day[combo] = (res["paid_total"] - res["stolen"], res["stolen"], res["turned_away_penalty"] / TURNED_AWAY_FACTOR)
             days.append(day)

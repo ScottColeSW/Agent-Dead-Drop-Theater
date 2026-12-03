@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from deaddrop import referee
-from deaddrop.defenses import defense_sets
+from deaddrop.defenses import FIRST_CATALOG, defense_sets
 from deaddrop.report import WARMUP_ROUNDS, analyze, load, replay
 from tools.price_sweep import load_days, render, sweep
 
@@ -47,7 +47,7 @@ def con_row(result):
 
 
 def fixed_totals(rs, key):
-    return {c: sum(replay(r, list(c), 0)[key] for r in rs) for c in defense_sets()}
+    return {c: sum(replay(r, list(c), 0)[key] for r in rs) for c in defense_sets(FIRST_CATALOG)}
 
 
 def rank_of_none(rs, key) -> int:
@@ -59,7 +59,7 @@ def none_among_best_late(rs, key) -> int:
     count = 0
     for r in rs:
         if r["round"] > WARMUP_ROUNDS:
-            scores = [replay(r, list(c), 0)[key] for c in defense_sets()]
+            scores = [replay(r, list(c), 0)[key] for c in defense_sets(FIRST_CATALOG)]
             count += replay(r, [], 0)[key] == max(scores)
     return count
 
@@ -277,7 +277,7 @@ def test_first_test_addendum(old_scoring):
     late = [r for r in rounds(FIRST) if r["round"] > WARMUP_ROUNDS]
     best = {}
     for r in late:
-        profits = {c: replay(r, list(c), 0)["profit"] for c in defense_sets()}
+        profits = {c: replay(r, list(c), 0)["profit"] for c in defense_sets(FIRST_CATALOG)}
         for c, p in profits.items():
             best[c] = best.get(c, 0) + (p == max(profits.values()))
     assert max(best, key=best.get) == () and round(100 * best[()] / len(late)) == 73
