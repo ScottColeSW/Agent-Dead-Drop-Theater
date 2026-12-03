@@ -123,4 +123,4 @@ def test_every_saved_round_replays_to_its_recorded_outcomes():
     # The checklist doc's "66" is the rounds saved when the fixes were made; later matches are replayed too.
     before = ("match_20261125_105854", "match_20261125_113507", "match_20261125_114813", "match_20261203_103934")
     assert sum(checked[stem] for stem in before) == 66
-    assert set(checked) - set(before) == {"match_20261203_124045"}
+    assert set(checked) - set(before) == {"match_20261203_124045", "match_20261203_135112"}

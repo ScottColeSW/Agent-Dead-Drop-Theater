@@ -87,3 +87,9 @@ Seed, models, helper, the five defenses, the scoring of the con game, and the hi
 1. ~~Build the rules, with tests, behind a `--trade` flag so the plain game is unchanged.~~ Done: `deaddrop/trade.py`, `tests/test_trade.py`.
 2. Preregister and run the offline check above with the built rules.
 3. Preregister the live match: predictions on deliveries, truces, shortfalls, cons after truces, complaints blamed and refused, and customer harm.
+
+## Addendum: the offline check (2026-12-03)
+
+The "rough check" above said the combined truce would be a prisoner's dilemma in 7 of the 8 shop-matches at 2 units a day. **That was a miss.** Recomputed with the built rules (`python -m tools.trade_check`, figures checked by `tests/test_trade_check.py`): 3 of 8 at 2 units, 1 of 8 at 1 unit, 6 of 8 at 3 units.
+
+Why, at 2 units: over a match's 10 days, trade adds $180 to defecting's payoff (sales received, nothing sent) and $120 to the mutual truce's ($180 received less $60 sent), so defecting gains $60 on the truce. Without trade, the truce beat defecting by more than $60 in 4 of the 8 shop-matches, so defecting still does not tempt there. Of the 4 where it now does, one (the stand in the second match) is still no dilemma, because cooperating alone (S) beats mutual defection (P) there. The rough figure appears to have been hand arithmetic that nobody checked. The original claim stays above as written.

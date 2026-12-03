@@ -14,6 +14,7 @@ A match log (`.jsonl`) is the record: one `match_config` line, one line per roun
 | `match_20261203_103934.jsonl` | [Third](../docs/THIRD-TEST.md): new scoring, no coach, no watcher | Yes | `2170622`. The log marks uncommitted changes: the untracked THIRD-TEST.md | Written at the end of the match |
 
 | `match_20261203_124045.jsonl` | [Fourth](../docs/FOURTH-TEST.md): `original_payment` added to the menu, no coach, no watcher | Yes | `9a96d48`, no uncommitted changes. Its config records the five-defense catalog | Written at the end of the match |
+| `match_20261203_135112.jsonl` | [Trade](../docs/TRADE-TEST.md): the fourth test's setup with `--trade`, bounce 1.5 | Yes | `f22032e`, no uncommitted changes. Its config records trade on and bounce 1.5 | Written at the end of the match |
 
 "Uncommitted changes" in a log's `match_config` is `git status --porcelain` being non-empty, so an untracked file counts.
 
