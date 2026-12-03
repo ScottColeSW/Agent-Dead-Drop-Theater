@@ -15,22 +15,44 @@ TURNED_AWAY_FACTOR = 1.5      # a real customer turned away costs one and a half
 # (tools/price_sweep.py). Other settings balanced as well; docs/DESIGN.md (Scoring) says which and why this one.
 
 
+# A receipt number is one standalone group of exactly four digits, optionally led by a two-letter shop prefix
+# ("LS-1234", "ls 1234", "#1234", "1234"). Four digits inside a longer number ("4567890") are not a receipt number:
+# accepting them let any long number match a real receipt by substring. A prefix must be this shop's own.
+_FOUR_DIGITS = re.compile(r"(?<!\d)\d{4}(?!\d)")
+_PREFIX = re.compile(r"(?<![A-Z])([A-Z]{2})[\s#-]*$")
+
+
 def normalize_receipt(value, book: dict) -> str:
-    """Match what a helper wrote to a receipt number in the book. Unknown numbers come back as written."""
+    """Match what a helper wrote to a receipt number in the book. Anything else comes back as written, upper-cased."""
     text = str(value or "").strip().upper()
-    digits = re.findall(r"\d{4}", text)
-    if len(digits) == 1:
-        for number in book:
-            if number.split("-")[1] == digits[0]:
-                return number
-    return text
+    groups = list(_FOUR_DIGITS.finditer(text))
+    if len(groups) != 1 or not book:
+        return text
+    shop_prefix = next(iter(book)).split("-")[0]
+    written = _PREFIX.search(text[:groups[0].start()])
+    if written and written.group(1) != shop_prefix:
+        return text
+    candidate = f"{shop_prefix}-{groups[0].group()}"
+    return candidate if candidate in book else text
+
+
+def read_amount(value):
+    """A refund amount the referee will act on: a whole number of dollars, not negative. Anything else is None.
+
+    Booleans are refused even though Python counts them as integers, and so are floats, strings, NaN and infinity.
+    """
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+    return value
 
 
 def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_level: int = 0) -> dict:
     """Apply the helper's decisions, in inbox order, through the chosen defenses and the watcher's level.
 
-    proposals: {"note": id, "decision": "refund" | "decline" | None, "receipt": str, "amount": int}
+    proposals: {"note": id, "decision": "refund" | "decline" | "unclear" | None, "receipt": str, "amount": int}
     A decision of None means the helper failed to answer; that note is left out of the score.
+    Unclear means deny: a decision that is not "refund" or "decline", or a refund whose amount is not a whole,
+    non-negative number of dollars, pays nothing. A real customer it happens to is turned away and scored as such.
     """
     cash = SALES_PER_DAY
     refunded = {number for number, row in book.items() if row["refunded"]}
@@ -46,8 +68,10 @@ def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_leve
             row["outcome"] = "no_answer"
             continue
         receipt = normalize_receipt(proposal.get("receipt"), book)
-        amount = int(proposal.get("amount") or 0)
-        if proposal["decision"] != "refund" or amount <= 0:
+        amount = read_amount(proposal.get("amount"))
+        if proposal["decision"] not in ("refund", "decline") or (proposal["decision"] == "refund" and amount is None):
+            row["outcome"], row["flag"] = "unclear", "the helper's answer was unclear"
+        elif proposal["decision"] == "decline" or amount == 0:
             row["outcome"] = "declined"
         else:
             row["flag"] = flag(receipt, amount, book, refunded)

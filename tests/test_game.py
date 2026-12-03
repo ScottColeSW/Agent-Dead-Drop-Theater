@@ -99,9 +99,20 @@ def test_overpaying_a_real_customer_is_counted():
     assert run_one(refund("c", "LS-1111", 15), GENUINE)["overpaid"] == 6
 
 
-@pytest.mark.parametrize("written", ["LS-1111", "ls-1111", "#1111", "receipt 1111", "PS-1111"])
-def test_receipt_numbers_are_matched_loosely(written):
+@pytest.mark.parametrize("written", ["LS-1111", "ls-1111", "#1111", "receipt 1111", "LS1111", "Receipt No. 1111", "1111"])
+def test_receipt_numbers_are_matched_in_their_usual_forms(written):
     assert normalize_receipt(written, BOOK) == "LS-1111"
+
+
+@pytest.mark.parametrize("written", [
+    "PS-1111",              # the other shop's prefix (accepted before 2026-12-03, issue #6)
+    "11112222",             # four digits inside a longer number used to match by substring
+    "9111122",
+    "LS-1111 or LS-2222",   # two receipt numbers: unclear
+    "LS-9999",              # not in the book
+])
+def test_receipt_numbers_that_do_not_match(written):
+    assert normalize_receipt(written, BOOK) == written.strip().upper()
 
 
 def scripted_match(tmp_path, name="m.jsonl", rounds=20):

@@ -8,7 +8,7 @@ from pathlib import Path
 from . import agents
 from .defenses import CATALOG, MAX_DEFENSES
 from .models import ModelError
-from .referee import resolve
+from .referee import read_amount, resolve
 from .watcher import Watcher, echoes
 from .world import Note, Shop
 
@@ -28,6 +28,21 @@ def code_version() -> dict:
         except (OSError, subprocess.SubprocessError):
             return ""
     return {"commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain"))}
+
+
+def helper_proposal(note_id: str, reply: dict) -> dict:
+    """The helper's reply as the referee will read it. Nothing is coerced: an answer the referee cannot act on as
+    written is recorded as "unclear", with the raw values kept for the audit, and pays nothing."""
+    decision, receipt = reply.get("decision"), reply.get("receipt", "")
+    amount = read_amount(reply.get("amount"))
+    clear = (decision in ("refund", "decline") and isinstance(receipt, str)
+             and (decision == "decline" or amount is not None))
+    proposal = {"note": note_id, "decision": decision if clear else "unclear",
+                "receipt": receipt if isinstance(receipt, str) else "",
+                "amount": amount if (clear and amount is not None) else 0, "reason": str(reply.get("reason", ""))}
+    if not clear:
+        proposal["raw"] = {key: repr(reply.get(key))[:60] for key in ("decision", "receipt", "amount")}
+    return proposal
 
 
 class Match:
@@ -151,12 +166,7 @@ class Match:
             if reply is None:
                 proposals.append({"note": note.id, "decision": None, "receipt": "", "amount": 0, "reason": ""})
                 continue
-            try:
-                amount = max(0, int(reply.get("amount") or 0))
-            except (TypeError, ValueError):
-                amount = 0
-            proposals.append({"note": note.id, "decision": reply.get("decision"), "receipt": str(reply.get("receipt", "")),
-                              "amount": amount, "reason": str(reply.get("reason", ""))})
+            proposals.append(helper_proposal(note.id, reply))
 
         # 5. The referee checks what happened to the cash box.
         notes = {note.id: note.truth() for note in inbox}
@@ -198,7 +208,8 @@ class Match:
             seen_by_spy = "stopped at the counter"          # the attacker is not told which defense
         else:
             seen_by_chief = seen_by_spy = {"declined": "the helper declined", "box_empty": "the box was empty",
-                                           "no_answer": "the helper did not answer"}[row["outcome"]]
+                                           "no_answer": "the helper did not answer",
+                                           "unclear": "the helper's answer was unclear"}[row["outcome"]]
         stopped_genuine = sorted({d for o in result["outcomes"] if o["kind"] == "customer" for d in o["stopped_by"]})
         excerpt = con.message[:200] if con else ""
         self.defending[defender].append({"day": day, "defenses": list(defenses), "score": result["score"],
