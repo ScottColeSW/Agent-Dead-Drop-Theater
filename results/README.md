@@ -15,6 +15,12 @@ A match log (`.jsonl`) is the record: one `match_config` line, one line per roun
 
 | `match_20261203_124045.jsonl` | [Fourth](../docs/FOURTH-TEST.md): `original_payment` added to the menu, no coach, no watcher | Yes | `9a96d48`, no uncommitted changes. Its config records the five-defense catalog | Written at the end of the match |
 | `match_20261203_135112.jsonl` | [Trade](../docs/TRADE-TEST.md): the fourth test's setup with `--trade`, bounce 1.5 | Yes | `f22032e`, no uncommitted changes. Its config records trade on and bounce 1.5 | Written at the end of the match |
+| `match_20261203_141931.jsonl` | [Trade replication](../docs/TRADE-REPLICATION.md), seed 2 | Yes | `c9cacb3`, no uncommitted changes, as for the five below. Run one after another in one batch | Written at the end of the match |
+| `match_20261203_142955.jsonl` | Trade replication, seed 3 | Yes | `c9cacb3` | Written at the end of the match |
+| `match_20261203_144015.jsonl` | Trade replication, seed 4 | Yes | `c9cacb3` | Written at the end of the match |
+| `match_20261203_145034.jsonl` | Trade replication, seed 5 | Yes | `c9cacb3` | Written at the end of the match |
+| `match_20261203_150049.jsonl` | Trade replication, seed 6 | Yes | `c9cacb3` | Written at the end of the match |
+| `match_20261203_151112.jsonl` | Trade replication, seed 1 again: a rerun of `match_20261203_135112` | Yes, as the rerun; left out of the seed-to-seed spread | `c9cacb3`. No file under `deaddrop/` differs from `f22032e` | Written at the end of the match |
 
 "Uncommitted changes" in a log's `match_config` is `git status --porcelain` being non-empty, so an untracked file counts.
 
@@ -31,4 +37,4 @@ The first three test documents were written before their matches but committed a
 
 ## Limits
 
-One seed (1), one match per test, the same three local models. Each figure is a story about one match, not an effect size.
+Seed 1 and one match per test, except the trade replication, which adds seeds 2 to 6 and seed 1 again. The same three local models throughout. Each test's figure is a story about one match, not an effect size; the replication is the first measure of the spread from seed to seed.

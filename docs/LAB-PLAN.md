@@ -40,3 +40,7 @@ Step 3 only matters if helpers pass complaints to the supplier. If step 1 finds 
 
 - Two models in two roles, one helper. A finding is about these models, not about language models.
 - 14 hours of runs fit in two nights. Other model pairs, the coach and the watcher would each need batches of their own.
+
+## After step 1 (2026-12-03)
+
+Step 1 measured s = $2.07, so N = 5 ([TRADE-REPLICATION.md](TRADE-REPLICATION.md), addendum). The table above is left as planned. What is left: step 2, 20 matches, about 4 hours. Step 3 is dropped as designed, because helpers passed 0 of 88 joint complaints to the supplier. A seed also replays exactly, so no step reruns one.
