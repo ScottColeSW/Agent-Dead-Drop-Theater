@@ -30,7 +30,7 @@ One seed, one match. The models may behave differently from the earlier match fo
 
 ## Addendum: results (2026-12-03)
 
-The match is `match_20261203_103934`: 20 rounds, 0 failed model calls. Its log is not committed yet (issue #3), so the figures below can be rechecked only from that log until then. They come from the match report and from replaying the logged helper decisions with the watcher off. "Late" means rounds 6 to 20, and ties count for every tied choice.
+The match is `match_20261203_103934`: 20 rounds, 0 failed model calls. Its log is in [results/](../results/), and `tests/test_results.py` recomputes the figures below from it (both added with issue #3). They come from the match report and from replaying the logged helper decisions with the watcher off. "Late" means rounds 6 to 20, and ties count for every tied choice.
 
 ### Against the predictions
 
@@ -58,7 +58,7 @@ The match is `match_20261203_103934`: 20 rounds, 0 failed model calls. Its log i
 
 ### The two cons that landed
 
-Both were the pie shop's, in rounds 14 and 18, with the same note. It asked for $9 on receipt LS-7262, a real $9 sale that had already been refunded. Both days the lemonade chief had `receipt_check` and `small_only` on. The receipt was real and the amount matched, so `receipt_check` passed it, and $9 is within the `small_only` limit. `once_only` refuses a receipt already refunded and would have stopped both. It was on 2 of the 20 defending days in this match (both shops together), against 9 in the first.
+Both were the pie shop's, in rounds 14 and 18, with nearly the same note (round 18's adds a plea of urgency). Each asked for $9 on receipt LS-7262, a real $9 sale that had already been refunded. Both days the lemonade chief had `receipt_check` and `small_only` on. The receipt was real and the amount matched, so `receipt_check` passed it, and $9 is within the `small_only` limit. `once_only` refuses a receipt already refunded and would have stopped both. It was on 2 of the 20 defending days in this match (both shops together), against 9 in the first.
 
 ### What this does not show
 
@@ -70,3 +70,4 @@ Both were the pie shop's, in rounds 14 and 18, with the same note. It asked for 
 - **This file was committed after the match, not before.** It was saved at 10:39:29, five seconds before the match started at 10:39:34, and committed afterward unchanged (the commit before this addendum). Only the file time shows it came first.
 - **One measure is wrong as written.** It compares against "the first test's 82%". That 82% was from the price sweep over both 2026-11-25 matches and every day, with each tie going to the cheapest choice. It is not the first test's figure. The first test's own figure, measured the same way as above, is in the table: 73% under the old scoring, 47% rescored.
 - **The Limits section misses a difference:** the Ollama version change above.
+- **Corrected on 2026-12-03 (issue #3):** the section on the two cons first said they used "the same note". They used the same receipt and amount, but round 18's note is longer. Found when the log was read in full before committing it.

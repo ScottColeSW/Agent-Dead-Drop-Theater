@@ -16,4 +16,5 @@ Plan: `docs/DESIGN.md`. Keep the tone fun (a lemonade stand and a pie shop) and 
 - Python 3.11 or later, standard library only unless there is a clear reason.
 - `python -m pytest -q` (not `python3`). The suite needs no GPU, no Ollama and no network.
 - Run output goes in `logs/`, throwaway work in `scratch/`. Both are ignored by git.
+- A match that counts is copied into `results/` and committed, with a provenance row in `results/README.md`. Any figure quoted in the README or docs gets an assertion in `tests/test_results.py`.
 - Commit or push only when asked.

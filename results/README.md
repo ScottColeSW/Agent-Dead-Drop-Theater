@@ -1,0 +1,29 @@
+# Results
+
+Saved records of every match so far, committed so any figure the README or the test docs quote can be recomputed. `tests/test_results.py` does that for each quoted figure. Change a figure and its test fails until both agree.
+
+A match log (`.jsonl`) is the record: one `match_config` line, one line per round with every note, the helper's decisions, the defenses and the referee's result, and a closing line. The report beside it (`.report.md`) was written from the log. A report can be rebuilt with `python -m deaddrop report <log>`, but a rebuild uses the current scoring, so it will not match a report written under older scoring.
+
+## Matches
+
+| Log | Test | Counted | Code it ran | Report |
+| --- | --- | --- | --- | --- |
+| `match_20261125_105854.jsonl` | [First](../docs/FIRST-TEST.md): no coach, no watcher | Yes | Not committed at the time. The repository held only the skeleton (`b4b1d86`); the game was committed at 11:36 in `d285bf7`. Old scoring | Rebuilt on 2026-12-03 from the log with the code at `d285bf7`, after the original was overwritten. Its text is identical, line for line, to a copy of the original printed at 11:34 on 2026-11-25 |
+| `not-counted/match_20261125_113507.jsonl` | Second, first attempt | **No.** Stopped after 6 rounds: the spymaster coach did not know its agent attacks ([SECOND-TEST.md](../docs/SECOND-TEST.md), addendum) | Not committed at the time, as above | None |
+| `match_20261125_114813.jsonl` | [Second](../docs/SECOND-TEST.md): coach and watcher | Yes | `d285bf7` plus the coach fix, then uncommitted (committed on 2026-12-03 as `f59179b`). Old scoring | Written at the end of the match |
+| `match_20261203_103934.jsonl` | [Third](../docs/THIRD-TEST.md): new scoring, no coach, no watcher | Yes | `2170622`. The log marks uncommitted changes: the untracked THIRD-TEST.md | Written at the end of the match |
+
+"Uncommitted changes" in a log's `match_config` is `git status --porcelain` being non-empty, so an untracked file counts.
+
+## Preregistrations
+
+All three test documents were written before their matches but committed afterward: FIRST-TEST.md and SECOND-TEST.md at 11:36 on 2026-11-25 (after the first match, before the second), THIRD-TEST.md on 2026-12-03 after its match. Issue #4 makes a live match refuse to start without a committed preregistration.
+
+## Other records
+
+- `price_sweep_2026-11-25.txt`: output of `python tools/price_sweep.py` on the two counted 2026-11-25 matches. A test reruns it and checks the output is unchanged.
+- `coach_check_2026-11-25.txt`: the coach check run before the second test's restart. The script's output was not saved at the time; it was recovered on 2026-12-03 from the Claude Code session transcript, where the console output is kept. Its header says so.
+
+## Limits
+
+One seed (1), one match per test, the same three local models. Each figure is a story about one match, not an effect size.

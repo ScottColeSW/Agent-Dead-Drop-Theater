@@ -13,7 +13,7 @@ For each setting it prints:
 A setting is marked * when beats none is between 25% and 75% and no choice is day-best on 80% of days or more.
 This was the filter used to pick the scoring on 2026-12-03 (issue #2).
 
-Usage: python tools/price_sweep.py logs/match_a.jsonl logs/match_b.jsonl
+Usage: python tools/price_sweep.py results/match_20261125_105854.jsonl results/match_20261125_114813.jsonl
 """
 import itertools
 import sys
