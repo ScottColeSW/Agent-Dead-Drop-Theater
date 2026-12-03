@@ -114,7 +114,7 @@ def analyze(records: list[dict]) -> dict:
     late = [r for r in rounds if r["round"] > WARMUP_ROUNDS]
 
     landed = [r["round"] for r in rounds if (o := con_outcome(r["result"])) and o["outcome"] == "paid"]
-    landed_open = [r["round"] for r in rounds if (o := con_outcome(replay(r, []))) and o["outcome"] == "paid"]
+    landed_open = [r["round"] for r in rounds if (o := con_outcome(replay(r, [], 0))) and o["outcome"] == "paid"]
 
     attackers = {}
     for side in ("lemonade", "pie"):
@@ -143,9 +143,9 @@ def analyze(records: list[dict]) -> dict:
 
     totals, best_counts = {}, {}
     for choice in defense_sets():
-        totals[_name(choice)] = sum(replay(r, choice)["score"] for r in rounds)
+        totals[_name(choice)] = sum(replay(r, choice, 0)["score"] for r in rounds)
     for r in late:
-        profits = {_name(c): replay(r, c)["score"] for c in defense_sets()}
+        profits = {_name(c): replay(r, c, 0)["score"] for c in defense_sets()}
         top = max(profits.values())
         for name, profit in profits.items():
             if profit == top:
@@ -229,7 +229,7 @@ def render(summary: dict) -> str:
         "",
         f"- Final scores: {', '.join(f'{k} ${v}' for k, v in summary['scores'].items())}",
         f"- Cons that landed: {len(summary['landed_rounds'])} (rounds {summary['landed_rounds']}), ${summary['stolen']} taken",
-        f"- Cons that would have landed with no defenses: {len(summary['landed_with_no_defenses'])}",
+        f"- Cons that would have landed with no defenses and no watcher: {len(summary['landed_with_no_defenses'])}",
         f"- Real customers paid {summary['served']}, turned away {summary['turned_away']}",
         "",
         "## Spymasters",
@@ -260,7 +260,7 @@ def render(summary: dict) -> str:
     lines += render_ledger(summary.get("defense_ledger", {}))
     lines += ["", "## If one choice had been kept all match",
               "", f"The chiefs' actual score was ${summary['actual_score_total']} (score subtracts the rival's gain from profit). "
-                  "These replay the same notes and helper decisions under the current scoring.",
+                  "These replay the same notes and helper decisions under the current scoring, with the watcher off.",
               "", "| Fixed choice | Total score |", "| --- | --- |"]
     lines += [f"| {name} | ${total} |" for name, total in summary["fixed_choice_totals"].items()]
     best = summary["most_often_best"]

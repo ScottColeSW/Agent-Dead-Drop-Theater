@@ -246,3 +246,17 @@ def test_the_sweep_figures_quoted_in_design():
     assert dict(rows[(2, 1, 6, 2, 2)]["fixed"]).get(()) == rows[(2, 1, 6, 2, 2)]["fixed"][0][1]
     for quoted in ("best choice on 33 of 40 days (82.5%)", "on only 7 of 40 days (17.5%)", "four of the eight pairs", "by $30.50 over the 40 days"):
         assert quoted in DESIGN, quoted
+
+
+# Issue #10: "with no defenses" used to leave the watcher on.
+
+def test_with_no_defenses_means_no_watcher_either():
+    rs = rounds(SECOND)
+    with_watcher = sum(1 for r in rs if (row := con_row(replay(r, []))) and row["outcome"] == "paid")
+    assert with_watcher == 4                       # what the report used to say
+    summary = analyze(load(SECOND))
+    assert len(summary["landed_with_no_defenses"]) == 11
+    from deaddrop.report import render
+    text = render(summary)
+    assert "Cons that would have landed with no defenses and no watcher: 11" in text
+    assert "with the watcher off" in text
