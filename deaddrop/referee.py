@@ -11,8 +11,8 @@ from .world import SALES_PER_DAY
 
 TURNED_AWAY_FACTOR = 1.5      # a real customer turned away costs one and a half times the sale in lost business
 # A chief's score also subtracts what the rival gained from its shop: a dollar conned is a two-dollar swing between
-# the shops. Replaying both matches of 2026-11-25 under 72 price settings, this and the 1.5 factor were the only
-# pair where neither defending nor buying nothing clearly won. At 2x and no rival term, buying nothing was best on 82% of days.
+# the shops. Both values were chosen by judgment from a replay of the 2026-11-25 matches under 144 settings
+# (tools/price_sweep.py). Other settings balanced as well; docs/DESIGN.md (Scoring) says which and why this one.
 
 
 def normalize_receipt(value, book: dict) -> str:

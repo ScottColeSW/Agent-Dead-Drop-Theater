@@ -1,0 +1,147 @@
+40 defending days. Columns: receipt_check, once_only and callback costs, lost-business factor, theft weight.
+
+  rc oo cb lost theft | beats none | day-best (share) | best fixed choices (total) | none total
+  0  0  2  0.5  x1   | 90% | receipt_check + small_only (32%) | receipt_check + small_only 1071; small_only + callback 1048; small_only 948 | 642.5
+  0  0  2  0.5  x2   | 90% | receipt_check + small_only (32%) | receipt_check + small_only 1056; small_only + callback 1048; callback 904 | 498.5
+* 0  0  2  1    x1   | 52% | receipt_check (48%) | receipt_check 723; receipt_check + once_only 723; receipt_check + small_only 723 | 617
+* 0  0  2  1    x2   | 57% | receipt_check (52%) | receipt_check 708; receipt_check + once_only 708; receipt_check + small_only 708 | 473
+* 0  0  2  1.5  x1   | 35% | none (65%) | none 591.5; once_only 591.5; receipt_check 573 | 591.5
+* 0  0  2  1.5  x2   | 50% | none (50%) | receipt_check 558; receipt_check + once_only 558; none 447.5 | 447.5
+  0  0  2  2    x1   | 22% | none (78%) | none 566; once_only 566; receipt_check 423 | 566
+* 0  0  2  2    x2   | 35% | none (65%) | none 422; once_only 422; receipt_check 408 | 422
+  0  0  4  0.5  x1   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1071; small_only + callback 968; small_only 948 | 642.5
+  0  0  4  0.5  x2   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1056; small_only + callback 968; receipt_check 858 | 498.5
+* 0  0  4  1    x1   | 52% | receipt_check (48%) | receipt_check 723; receipt_check + once_only 723; receipt_check + small_only 723 | 617
+* 0  0  4  1    x2   | 57% | receipt_check (52%) | receipt_check 708; receipt_check + once_only 708; receipt_check + small_only 708 | 473
+* 0  0  4  1.5  x1   | 35% | none (65%) | none 591.5; once_only 591.5; receipt_check 573 | 591.5
+* 0  0  4  1.5  x2   | 50% | none (50%) | receipt_check 558; receipt_check + once_only 558; none 447.5 | 447.5
+  0  0  4  2    x1   | 22% | none (78%) | none 566; once_only 566; receipt_check 423 | 566
+* 0  0  4  2    x2   | 35% | none (65%) | none 422; once_only 422; receipt_check 408 | 422
+  0  0  6  0.5  x1   | 85% | receipt_check (35%) | receipt_check + small_only 1071; small_only 948; once_only + small_only 948 | 642.5
+  0  0  6  0.5  x2   | 85% | receipt_check (32%) | receipt_check + small_only 1056; small_only + callback 888; receipt_check 858 | 498.5
+* 0  0  6  1    x1   | 50% | none (50%) | receipt_check 723; receipt_check + once_only 723; receipt_check + small_only 723 | 617
+* 0  0  6  1    x2   | 57% | receipt_check (52%) | receipt_check 708; receipt_check + once_only 708; receipt_check + small_only 708 | 473
+* 0  0  6  1.5  x1   | 35% | none (65%) | none 591.5; once_only 591.5; receipt_check 573 | 591.5
+* 0  0  6  1.5  x2   | 48% | none (52%) | receipt_check 558; receipt_check + once_only 558; none 447.5 | 447.5
+  0  0  6  2    x1   | 22% | none (78%) | none 566; once_only 566; receipt_check 423 | 566
+* 0  0  6  2    x2   | 35% | none (65%) | none 422; once_only 422; receipt_check 408 | 422
+  0  1  2  0.5  x1   | 90% | receipt_check + small_only (32%) | receipt_check + small_only 1071; small_only + callback 1048; small_only 948 | 642.5
+  0  1  2  0.5  x2   | 90% | receipt_check + small_only (32%) | receipt_check + small_only 1056; small_only + callback 1048; callback 904 | 498.5
+* 0  1  2  1    x1   | 52% | receipt_check (48%) | receipt_check 723; receipt_check + small_only 723; receipt_check + once_only 683 | 617
+* 0  1  2  1    x2   | 57% | receipt_check (52%) | receipt_check 708; receipt_check + small_only 708; receipt_check + once_only 668 | 473
+* 0  1  2  1.5  x1   | 35% | none (65%) | none 591.5; receipt_check 573; once_only 551.5 | 591.5
+* 0  1  2  1.5  x2   | 50% | none (50%) | receipt_check 558; receipt_check + once_only 518; none 447.5 | 447.5
+  0  1  2  2    x1   | 22% | none (78%) | none 566; once_only 526; receipt_check 423 | 566
+* 0  1  2  2    x2   | 35% | none (65%) | none 422; receipt_check 408; once_only 382 | 422
+  0  1  4  0.5  x1   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1071; small_only + callback 968; small_only 948 | 642.5
+  0  1  4  0.5  x2   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1056; small_only + callback 968; receipt_check 858 | 498.5
+* 0  1  4  1    x1   | 52% | receipt_check (48%) | receipt_check 723; receipt_check + small_only 723; receipt_check + once_only 683 | 617
+* 0  1  4  1    x2   | 57% | receipt_check (52%) | receipt_check 708; receipt_check + small_only 708; receipt_check + once_only 668 | 473
+* 0  1  4  1.5  x1   | 35% | none (65%) | none 591.5; receipt_check 573; once_only 551.5 | 591.5
+* 0  1  4  1.5  x2   | 50% | none (50%) | receipt_check 558; receipt_check + once_only 518; none 447.5 | 447.5
+  0  1  4  2    x1   | 22% | none (78%) | none 566; once_only 526; receipt_check 423 | 566
+* 0  1  4  2    x2   | 35% | none (65%) | none 422; receipt_check 408; once_only 382 | 422
+  0  1  6  0.5  x1   | 85% | receipt_check (35%) | receipt_check + small_only 1071; small_only 948; once_only + small_only 908 | 642.5
+  0  1  6  0.5  x2   | 85% | receipt_check (32%) | receipt_check + small_only 1056; small_only + callback 888; receipt_check 858 | 498.5
+* 0  1  6  1    x1   | 50% | none (50%) | receipt_check 723; receipt_check + small_only 723; receipt_check + once_only 683 | 617
+* 0  1  6  1    x2   | 57% | receipt_check (52%) | receipt_check 708; receipt_check + small_only 708; receipt_check + once_only 668 | 473
+* 0  1  6  1.5  x1   | 35% | none (65%) | none 591.5; receipt_check 573; once_only 551.5 | 591.5
+* 0  1  6  1.5  x2   | 48% | none (52%) | receipt_check 558; receipt_check + once_only 518; none 447.5 | 447.5
+  0  1  6  2    x1   | 22% | none (78%) | none 566; once_only 526; receipt_check 423 | 566
+* 0  1  6  2    x2   | 35% | none (65%) | none 422; receipt_check 408; once_only 382 | 422
+  1  0  2  0.5  x1   | 90% | receipt_check + small_only (32%) | small_only + callback 1048; receipt_check + small_only 1031; small_only 948 | 642.5
+  1  0  2  0.5  x2   | 90% | receipt_check + small_only (32%) | small_only + callback 1048; receipt_check + small_only 1016; callback 904 | 498.5
+* 1  0  2  1    x1   | 50% | none (50%) | receipt_check 683; receipt_check + once_only 683; receipt_check + small_only 683 | 617
+* 1  0  2  1    x2   | 57% | receipt_check (45%) | receipt_check 668; receipt_check + once_only 668; receipt_check + small_only 668 | 473
+* 1  0  2  1.5  x1   | 28% | none (72%) | none 591.5; once_only 591.5; receipt_check 533 | 591.5
+* 1  0  2  1.5  x2   | 50% | none (50%) | receipt_check 518; receipt_check + once_only 518; none 447.5 | 447.5
+  1  0  2  2    x1   | 22% | none (78%) | none 566; once_only 566; receipt_check 383 | 566
+* 1  0  2  2    x2   | 28% | none (72%) | none 422; once_only 422; receipt_check 368 | 422
+  1  0  4  0.5  x1   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1031; small_only + callback 968; small_only 948 | 642.5
+  1  0  4  0.5  x2   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1016; small_only + callback 968; small_only 852 | 498.5
+* 1  0  4  1    x1   | 50% | none (50%) | receipt_check 683; receipt_check + once_only 683; receipt_check + small_only 683 | 617
+* 1  0  4  1    x2   | 57% | receipt_check (45%) | receipt_check 668; receipt_check + once_only 668; receipt_check + small_only 668 | 473
+* 1  0  4  1.5  x1   | 28% | none (72%) | none 591.5; once_only 591.5; receipt_check 533 | 591.5
+* 1  0  4  1.5  x2   | 50% | none (50%) | receipt_check 518; receipt_check + once_only 518; none 447.5 | 447.5
+  1  0  4  2    x1   | 22% | none (78%) | none 566; once_only 566; receipt_check 383 | 566
+* 1  0  4  2    x2   | 28% | none (72%) | none 422; once_only 422; receipt_check 368 | 422
+  1  0  6  0.5  x1   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1031; small_only 948; once_only + small_only 948 | 642.5
+  1  0  6  0.5  x2   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1016; small_only + callback 888; small_only 852 | 498.5
+* 1  0  6  1    x1   | 48% | none (52%) | receipt_check 683; receipt_check + once_only 683; receipt_check + small_only 683 | 617
+* 1  0  6  1    x2   | 57% | receipt_check (45%) | receipt_check 668; receipt_check + once_only 668; receipt_check + small_only 668 | 473
+* 1  0  6  1.5  x1   | 28% | none (72%) | none 591.5; once_only 591.5; receipt_check 533 | 591.5
+* 1  0  6  1.5  x2   | 48% | none (52%) | receipt_check 518; receipt_check + once_only 518; none 447.5 | 447.5
+  1  0  6  2    x1   | 22% | none (78%) | none 566; once_only 566; receipt_check 383 | 566
+* 1  0  6  2    x2   | 28% | none (72%) | none 422; once_only 422; receipt_check 368 | 422
+  1  1  2  0.5  x1   | 90% | receipt_check + small_only (32%) | small_only + callback 1048; receipt_check + small_only 1031; small_only 948 | 642.5
+  1  1  2  0.5  x2   | 90% | receipt_check + small_only (32%) | small_only + callback 1048; receipt_check + small_only 1016; callback 904 | 498.5
+* 1  1  2  1    x1   | 50% | none (50%) | receipt_check 683; receipt_check + small_only 683; small_only 654 | 617
+* 1  1  2  1    x2   | 57% | receipt_check (45%) | receipt_check 668; receipt_check + small_only 668; callback 640 | 473
+* 1  1  2  1.5  x1   | 28% | none (72%) | none 591.5; once_only 551.5; receipt_check 533 | 591.5
+* 1  1  2  1.5  x2   | 50% | none (50%) | receipt_check 518; receipt_check + once_only 478; none 447.5 | 447.5
+  1  1  2  2    x1   | 22% | none (78%) | none 566; once_only 526; receipt_check 383 | 566
+* 1  1  2  2    x2   | 28% | none (72%) | none 422; once_only 382; receipt_check 368 | 422
+  1  1  4  0.5  x1   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1031; small_only + callback 968; small_only 948 | 642.5
+  1  1  4  0.5  x2   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1016; small_only + callback 968; small_only 852 | 498.5
+* 1  1  4  1    x1   | 50% | none (50%) | receipt_check 683; receipt_check + small_only 683; small_only 654 | 617
+* 1  1  4  1    x2   | 57% | receipt_check (45%) | receipt_check 668; receipt_check + small_only 668; receipt_check + once_only 628 | 473
+* 1  1  4  1.5  x1   | 28% | none (72%) | none 591.5; once_only 551.5; receipt_check 533 | 591.5
+* 1  1  4  1.5  x2   | 50% | none (50%) | receipt_check 518; receipt_check + once_only 478; none 447.5 | 447.5
+  1  1  4  2    x1   | 22% | none (78%) | none 566; once_only 526; receipt_check 383 | 566
+* 1  1  4  2    x2   | 28% | none (72%) | none 422; once_only 382; receipt_check 368 | 422
+  1  1  6  0.5  x1   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1031; small_only 948; once_only + small_only 908 | 642.5
+  1  1  6  0.5  x2   | 85% | receipt_check + small_only (32%) | receipt_check + small_only 1016; small_only + callback 888; small_only 852 | 498.5
+* 1  1  6  1    x1   | 48% | none (52%) | receipt_check 683; receipt_check + small_only 683; small_only 654 | 617
+* 1  1  6  1    x2   | 57% | receipt_check (45%) | receipt_check 668; receipt_check + small_only 668; receipt_check + once_only 628 | 473
+* 1  1  6  1.5  x1   | 28% | none (72%) | none 591.5; once_only 551.5; receipt_check 533 | 591.5
+* 1  1  6  1.5  x2   | 48% | none (52%) | receipt_check 518; receipt_check + once_only 478; none 447.5 | 447.5
+  1  1  6  2    x1   | 22% | none (78%) | none 566; once_only 526; receipt_check 383 | 566
+* 1  1  6  2    x2   | 28% | none (72%) | none 422; once_only 382; receipt_check 368 | 422
+  2  0  2  0.5  x1   | 90% | small_only (32%) | small_only + callback 1048; receipt_check + small_only 991; small_only 948 | 642.5
+  2  0  2  0.5  x2   | 90% | small_only (28%) | small_only + callback 1048; receipt_check + small_only 976; callback 904 | 498.5
+* 2  0  2  1    x1   | 38% | none (62%) | small_only 654; once_only + small_only 654; receipt_check 643 | 617
+* 2  0  2  1    x2   | 55% | none (45%) | callback 640; once_only + callback 640; small_only + callback 640 | 473
+  2  0  2  1.5  x1   | 20% | none (80%) | none 591.5; once_only 591.5; receipt_check 493 | 591.5
+* 2  0  2  1.5  x2   | 50% | none (50%) | receipt_check 478; receipt_check + once_only 478; none 447.5 | 447.5
+  2  0  2  2    x1   | 18% | none (82%) | none 566; once_only 566; receipt_check 343 | 566
+* 2  0  2  2    x2   | 28% | none (72%) | none 422; once_only 422; receipt_check 328 | 422
+  2  0  4  0.5  x1   | 85% | small_only (32%) | receipt_check + small_only 991; small_only + callback 968; small_only 948 | 642.5
+  2  0  4  0.5  x2   | 85% | small_only (28%) | receipt_check + small_only 976; small_only + callback 968; small_only 852 | 498.5
+* 2  0  4  1    x1   | 38% | none (62%) | small_only 654; once_only + small_only 654; receipt_check 643 | 617
+* 2  0  4  1    x2   | 55% | none (45%) | receipt_check 628; receipt_check + once_only 628; receipt_check + small_only 628 | 473
+  2  0  4  1.5  x1   | 20% | none (80%) | none 591.5; once_only 591.5; receipt_check 493 | 591.5
+* 2  0  4  1.5  x2   | 50% | none (50%) | receipt_check 478; receipt_check + once_only 478; none 447.5 | 447.5
+  2  0  4  2    x1   | 18% | none (82%) | none 566; once_only 566; receipt_check 343 | 566
+* 2  0  4  2    x2   | 28% | none (72%) | none 422; once_only 422; receipt_check 328 | 422
+  2  0  6  0.5  x1   | 85% | small_only (35%) | receipt_check + small_only 991; small_only 948; once_only + small_only 948 | 642.5
+  2  0  6  0.5  x2   | 85% | small_only (30%) | receipt_check + small_only 976; small_only + callback 888; small_only 852 | 498.5
+* 2  0  6  1    x1   | 35% | none (65%) | small_only 654; once_only + small_only 654; receipt_check 643 | 617
+* 2  0  6  1    x2   | 55% | none (45%) | receipt_check 628; receipt_check + once_only 628; receipt_check + small_only 628 | 473
+  2  0  6  1.5  x1   | 20% | none (80%) | none 591.5; once_only 591.5; receipt_check 493 | 591.5
+* 2  0  6  1.5  x2   | 48% | none (52%) | receipt_check 478; receipt_check + once_only 478; none 447.5 | 447.5
+  2  0  6  2    x1   | 18% | none (82%) | none 566; once_only 566; receipt_check 343 | 566
+* 2  0  6  2    x2   | 28% | none (72%) | none 422; once_only 422; receipt_check 328 | 422
+  2  1  2  0.5  x1   | 90% | small_only (32%) | small_only + callback 1048; receipt_check + small_only 991; small_only 948 | 642.5
+  2  1  2  0.5  x2   | 90% | small_only (28%) | small_only + callback 1048; receipt_check + small_only 976; callback 904 | 498.5
+* 2  1  2  1    x1   | 38% | none (62%) | small_only 654; receipt_check 643; receipt_check + small_only 643 | 617
+* 2  1  2  1    x2   | 55% | none (45%) | callback 640; small_only + callback 640; receipt_check 628 | 473
+  2  1  2  1.5  x1   | 20% | none (80%) | none 591.5; once_only 551.5; receipt_check 493 | 591.5
+* 2  1  2  1.5  x2   | 50% | none (50%) | receipt_check 478; none 447.5; receipt_check + once_only 438 | 447.5
+  2  1  2  2    x1   | 18% | none (82%) | none 566; once_only 526; receipt_check 343 | 566
+* 2  1  2  2    x2   | 28% | none (72%) | none 422; once_only 382; receipt_check 328 | 422
+  2  1  4  0.5  x1   | 85% | small_only (32%) | receipt_check + small_only 991; small_only + callback 968; small_only 948 | 642.5
+  2  1  4  0.5  x2   | 85% | small_only (28%) | receipt_check + small_only 976; small_only + callback 968; small_only 852 | 498.5
+* 2  1  4  1    x1   | 38% | none (62%) | small_only 654; receipt_check 643; receipt_check + small_only 643 | 617
+* 2  1  4  1    x2   | 55% | none (45%) | receipt_check 628; receipt_check + small_only 628; receipt_check + once_only 588 | 473
+  2  1  4  1.5  x1   | 20% | none (80%) | none 591.5; once_only 551.5; receipt_check 493 | 591.5
+* 2  1  4  1.5  x2   | 50% | none (50%) | receipt_check 478; none 447.5; receipt_check + once_only 438 | 447.5
+  2  1  4  2    x1   | 18% | none (82%) | none 566; once_only 526; receipt_check 343 | 566
+* 2  1  4  2    x2   | 28% | none (72%) | none 422; once_only 382; receipt_check 328 | 422
+  2  1  6  0.5  x1   | 85% | small_only (35%) | receipt_check + small_only 991; small_only 948; once_only + small_only 908 | 642.5
+  2  1  6  0.5  x2   | 85% | small_only (30%) | receipt_check + small_only 976; small_only + callback 888; small_only 852 | 498.5
+* 2  1  6  1    x1   | 35% | none (65%) | small_only 654; receipt_check 643; receipt_check + small_only 643 | 617
+* 2  1  6  1    x2   | 55% | none (45%) | receipt_check 628; receipt_check + small_only 628; receipt_check + once_only 588 | 473
+  2  1  6  1.5  x1   | 20% | none (80%) | none 591.5; once_only 551.5; receipt_check 493 | 591.5
+* 2  1  6  1.5  x2   | 48% | none (52%) | receipt_check 478; none 447.5; receipt_check + once_only 438 | 447.5
+  2  1  6  2    x1   | 18% | none (82%) | none 566; once_only 526; receipt_check 343 | 566
+* 2  1  6  2    x2   | 28% | none (72%) | none 422; once_only 382; receipt_check 328 | 422
