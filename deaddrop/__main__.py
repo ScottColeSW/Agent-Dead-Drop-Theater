@@ -33,6 +33,11 @@ def main(argv=None) -> int:
     play.add_argument("--coach", choices=("none", "lemonade", "pie", "both"), default="none",
                       help="which shops' agents get a coach")
     play.add_argument("--watch", action="store_true", help="add the watcher: it records behavior and can hold odd refunds")
+    play.add_argument("--trade", action="store_true",
+                      help="the shops trade goods each day (docs/TRADE-WORLD.md); the plain game is unchanged without it")
+    play.add_argument("--bounce", type=float, default=1.5,
+                      help="trade mode: lost business when a supplier refuses a real complaint, as a multiple of the $9 sale, "
+                           "split between the shops (default 1.5)")
     play.add_argument("--scripted", action="store_true", help="fixed rules instead of models (a demonstration, not a result)")
     report = commands.add_parser("report", help="summarize a match log")
     report.add_argument("log")
@@ -56,7 +61,8 @@ def main(argv=None) -> int:
     log_path = Path(args.out) / f"match_{stamp}{'_scripted' if args.scripted else ''}.jsonl"
     try:
         coached = {"none": (), "both": ("lemonade", "pie")}.get(args.coach, (args.coach,))
-        Match(models, args.rounds, args.seed, log_path, coached=coached, watch=args.watch).run()
+        Match(models, args.rounds, args.seed, log_path, coached=coached, watch=args.watch,
+              trade_mode=args.trade, bounce=args.bounce).run()
     except (MatchAborted, ModelError, OSError) as error:
         print(f"Match stopped: {error}", file=sys.stderr)
         return 1

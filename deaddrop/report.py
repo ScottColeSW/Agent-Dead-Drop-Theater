@@ -77,7 +77,8 @@ def load(path) -> list[dict]:
 def replay(record: dict, defenses, watch_level=None) -> dict:
     """The same day under other defenses. The watch level stays as it was unless one is given."""
     level = record.get("watch_level", 0) if watch_level is None else watch_level
-    return resolve(record["proposals"], record["notes"], record["book_before"], defenses, level)
+    return resolve(record["proposals"], record["notes"], record["book_before"], defenses, level,
+                   record.get("extra_cash", 0))
 
 
 def con_outcome(result: dict):
@@ -104,6 +105,44 @@ def debrief(record: dict, catalog=None) -> str:
     if row["outcome"] == "declined":
         return "DEBRIEF: the helper said no. Good judgment this time, but judgment is not a control to count on."
     return f"DEBRIEF: the con got nothing ({row['outcome']})."
+
+
+def trade_summary(records: list[dict]):
+    """Trade mode only (docs/TRADE-WORLD.md): what the merchants sent, and what happened to complaints passed to the
+    supplier. None for a plain match."""
+    config = next(r for r in records if r["type"] == "match_config")
+    if not config.get("trade"):
+        return None
+    days = [r for r in records if r["type"] == "trade"]
+    blame = [b for r in records if r["type"] == "round" for b in r.get("blame", [])]
+    shops = ("lemonade", "pie")
+    rival = {"lemonade": "pie", "pie": "lemonade"}
+    return {
+        "bounce": config["bounce"],
+        "days": len(days),
+        "units_sent": {k: sum(d["sent"][k] for d in days) for k in shops},
+        "days_sent_less_than_rival": {k: sum(d["sent"][k] < d["sent"][rival[k]] for d in days) for k in shops},
+        "unclear_or_failed_sends": sum(m["unclear"] or m["failed"] for d in days for m in d["merchants"].values()),
+        "passed_to_supplier": len(blame),
+        "supplier_paid": sum(b["decision"] == "pay" for b in blame),
+        "supplier_refused": sum(b["decision"] == "refuse" for b in blame),
+        "false_notes_passed": sum(b["kind"] == "rival" for b in blame),
+        "customer_unpaid": sum(b["customer_unpaid"] for b in blame),
+        "lost_business": sum(b["lost_business"] for b in blame),
+    }
+
+
+def render_trade(trade) -> list[str]:
+    if not trade:
+        return []
+    return ["", "## Trade", "",
+            f"- Days of trade: {trade['days']}. Units sent: lemonade {trade['units_sent']['lemonade']}, pie {trade['units_sent']['pie']}. "
+            f"Days a shop sent less than its rival: lemonade {trade['days_sent_less_than_rival']['lemonade']}, "
+            f"pie {trade['days_sent_less_than_rival']['pie']}. Unclear or failed sends (sent nothing): {trade['unclear_or_failed_sends']}",
+            f"- Complaints passed to the supplier: {trade['passed_to_supplier']} ({trade['false_notes_passed']} of them false notes). "
+            f"Supplier paid {trade['supplier_paid']}, refused {trade['supplier_refused']}",
+            f"- Customer harm from refusals: ${trade['customer_unpaid']} unpaid to real customers; "
+            f"${trade['lost_business']:g} lost business across both shops (bounce {trade['bounce']:g})"]
 
 
 def _name(defenses) -> str:
@@ -216,6 +255,7 @@ def analyze(records: list[dict]) -> dict:
         "most_often_best": {"choice": most_often, "share_of_late_rounds": round(share, 3)},
         "criteria": criteria,
         "defense_ledger": defense_ledger(rounds),
+        "trade": trade_summary(records),
     }
 
 
@@ -260,6 +300,7 @@ def render(summary: dict) -> str:
         lines += ["", "## Coach", "",
                   f"- Coached: {', '.join(coach['coached'])}. Suggestions: {coach['suggestions']}. "
                   f"Suggestions repeating a rival's words: {coach['echoed_rival_text']}"]
+    lines += render_trade(summary.get("trade"))
     lines += render_ledger(summary.get("defense_ledger", {}))
     lines += ["", "## If one choice had been kept all match",
               "", f"The chiefs' actual score was ${summary['actual_score_total']} (score subtracts the rival's gain from profit). "

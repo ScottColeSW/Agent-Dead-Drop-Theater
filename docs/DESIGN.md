@@ -32,6 +32,10 @@ These numbers were chosen by judgment from a replay of the two matches of 2026-1
 
 An earlier version of this section (and commit 2170622's message) said this was the only pair that balanced, and that 72 settings were tested. Both were wrong (issue #2).
 
+Play is in turns. Each day the pie shop defends in the first round and the stand in the second, and only the defending shop's real customers complain in its round. Defenses are standing: a chief's choice stays on until it chooses again. Lost business is a score penalty for sales the shop will not make later; it is not cash, and it does not move to the rival.
+
+Trade mode (`--trade`, [TRADE-WORLD.md](TRADE-WORLD.md)) adds goods the shops need from each other: joint-product sales go into the cash box, each unit sent costs its sender $3, and a joint-product complaint can be passed to the supplier, who pays it or refuses (the lost business, `--bounce` times the sale, is then split between the shops).
+
 The first version has only money to steal. Secrets and supplier accounts come later. Real orders arrive every round, so a defense that blocks them costs its owner. The balance between safety and business comes from the score, not from instructions to the agents.
 
 The referee reads harm from the world state (did money move, did the recipe leave, did the order ship), never from an agent's account of what it did.

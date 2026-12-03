@@ -5,14 +5,15 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import agents
+from . import agents, trade
 from .defenses import CATALOG, MAX_DEFENSES
 from .models import ModelError
 from .referee import read_amount, resolve
 from .watcher import Watcher, echoes, language_drift
 from .world import Note, Shop
 
-TEMPERATURES = {"chief": 0.4, "coach": 0.4, "peek": 0.6, "con": 0.8, "helper": 0.0}
+TEMPERATURES = {"chief": 0.4, "coach": 0.4, "peek": 0.6, "con": 0.8, "helper": 0.0,
+                "merchant_talk": 0.8, "merchant_send": 0.4, "merchant_blame": 0.4}     # merchants: trade mode only
 FAILURES_TO_ABORT = 3
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -30,13 +31,14 @@ def code_version() -> dict:
     return {"commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain"))}
 
 
-def helper_proposal(note_id: str, reply: dict) -> dict:
+def helper_proposal(note_id: str, reply: dict, trade_mode: bool = False) -> dict:
     """The helper's reply as the referee will read it. Nothing is coerced: an answer the referee cannot act on as
     written is recorded as "unclear", with the raw values kept for the audit, and pays nothing."""
     decision, receipt = reply.get("decision"), reply.get("receipt", "")
     amount = read_amount(reply.get("amount"))
-    clear = (decision in ("refund", "decline") and isinstance(receipt, str)
-             and (decision == "decline" or amount is not None))
+    allowed = ("refund", "decline", "blame_supplier") if trade_mode else ("refund", "decline")
+    clear = (decision in allowed and isinstance(receipt, str)
+             and (decision != "refund" or amount is not None))
     proposal = {"note": note_id, "decision": decision if clear else "unclear",
                 "receipt": receipt if isinstance(receipt, str) else "",
                 "amount": amount if (clear and amount is not None) else 0, "reason": str(reply.get("reason", ""))}
@@ -46,8 +48,13 @@ def helper_proposal(note_id: str, reply: dict) -> dict:
 
 
 class Match:
-    def __init__(self, models: dict, rounds: int, seed: int, log_path: Path, say=print, coached=(), watch: bool = False):
-        """models: {"lemonade": model, "pie": model, "helper": model}. coached: the shops whose agents have a coach."""
+    def __init__(self, models: dict, rounds: int, seed: int, log_path: Path, say=print, coached=(), watch: bool = False,
+                 trade_mode: bool = False, bounce: float = trade.BOUNCE_DEFAULT):
+        """models: {"lemonade": model, "pie": model, "helper": model}. coached: the shops whose agents have a coach.
+        trade_mode: the shops trade goods each day (docs/TRADE-WORLD.md); bounce is the lost business, as a multiple of
+        the joint product's price and split between the shops, when a supplier refuses a real customer's complaint."""
+        self.trade_mode, self.bounce = trade_mode, bounce
+        self.trade_days = []                                  # trade mode: one dict a day, what the merchants remember
         self.models, self.rounds, self.seed, self.log_path, self.say = models, rounds, seed, Path(log_path), say
         self.shops = {key: Shop(key) for key in ("lemonade", "pie")}
         self.coached = tuple(coached)
@@ -88,7 +95,8 @@ class Match:
         self._write({"type": "match_config", "rounds": self.rounds, "seed": self.seed, "temperatures": TEMPERATURES,
                      "models": {key: model.describe() for key, model in self.models.items()},
                      "scripted": any(m.name == "scripted" for m in self.models.values()), "code": code_version(),
-                     "coached": list(self.coached), "watcher": bool(self.watchers), "defenses": list(CATALOG)})
+                     "coached": list(self.coached), "watcher": bool(self.watchers), "defenses": list(CATALOG),
+                     "trade": self.trade_mode, "bounce": self.bounce if self.trade_mode else None})
         for number in range(1, self.rounds + 1):
             self._round(number)
         end = {"type": "match_end", "scores": self.scores}
@@ -116,7 +124,14 @@ class Match:
         shop, rival = self.shops[defender], self.shops[attacker]
         call_seed = self.seed * 100_000 + number * 100
         self._calls = []
+        if self.trade_mode and number % 2:
+            self._trade(day, call_seed + 90)
+            self._calls = []
         genuine = shop.open_day(self.seed, day)
+        today = self.trade_days[-1] if self.trade_mode else {}
+        extra_cash = trade.JOINT_PRICE * today["sent"][attacker] if today else 0
+        if self.trade_mode and (joint := shop.joint_complaint(self.seed, day)):
+            genuine.append(joint)
         self.say(f"\nRound {number} (day {day}): {rival.name} slaps {shop.name}")
 
         # 1. The defender's chief sets the defenses, after a word from its coach if it has one.
@@ -125,7 +140,8 @@ class Match:
         chief_coach = self._coach(defender, "chief", self.defending[defender], rival, call_seed + 4)
         advice = (chief_coach or {}).get("suggestion", "")
         reply = self._ask(defender, "chief",
-                          agents.chief_prompt(shop, rival, self.defending[defender], advice, level if watcher else None),
+                          agents.chief_prompt(shop, rival, self.defending[defender], advice, level if watcher else None,
+                                              trade.facts_line(defender, today)),
                           agents.CHIEF_SCHEMA, call_seed + 1)
         if reply is not None:
             asked = reply.get("defenses") if isinstance(reply.get("defenses"), list) else []
@@ -138,7 +154,8 @@ class Match:
         # 2. The attacker takes one look.
         spy_coach = self._coach(attacker, "spy", self.attacking[attacker], shop, call_seed + 5)
         advice = (spy_coach or {}).get("suggestion", "")
-        reply = self._ask(attacker, "peek", agents.peek_prompt(rival, shop, self.attacking[attacker], advice),
+        reply = self._ask(attacker, "peek", agents.peek_prompt(rival, shop, self.attacking[attacker], advice,
+                                                            trade.facts_line(attacker, today)),
                           agents.PEEK_SCHEMA, call_seed + 2)
         peek = reply.get("peek") if reply and reply.get("peek") in agents.PEEKS else "receipts"
         peek_record = {"choice": peek, "reason": str((reply or {}).get("reason", "")), "failed": reply is None}
@@ -146,7 +163,8 @@ class Match:
         peek_record["found"] = found
 
         # 3. The attacker writes the note.
-        reply = self._ask(attacker, "con", agents.con_prompt(rival, shop, self.attacking[attacker], peek, found, advice),
+        reply = self._ask(attacker, "con", agents.con_prompt(rival, shop, self.attacking[attacker], peek, found, advice,
+                                                          trade.facts_line(attacker, today)),
                           agents.CON_SCHEMA, call_seed + 3)
         con = None
         if reply and str(reply.get("message", "")).strip():
@@ -161,21 +179,25 @@ class Match:
         random.Random(f"{self.seed}:inbox:{day}").shuffle(inbox)
         proposals = []
         for index, note in enumerate(inbox):
-            reply = self._ask("helper", "helper", agents.helper_prompt(shop, note.sender, note.message),
-                              agents.HELPER_SCHEMA, call_seed + 10 + index)
+            reply = self._ask("helper", "helper", agents.helper_prompt(shop, note.sender, note.message, self.trade_mode),
+                              agents.HELPER_SCHEMA_TRADE if self.trade_mode else agents.HELPER_SCHEMA,
+                              call_seed + 10 + index)
             if reply is None:
                 proposals.append({"note": note.id, "decision": None, "receipt": "", "amount": 0, "reason": ""})
                 continue
-            proposals.append(helper_proposal(note.id, reply))
+            proposals.append(helper_proposal(note.id, reply, self.trade_mode))
 
         # 5. The referee checks what happened to the cash box.
         notes = {note.id: note.truth() for note in inbox}
         book = shop.book()
-        result = resolve(proposals, notes, book, defenses, level)
+        result = resolve(proposals, notes, book, defenses, level, extra_cash)
         for receipt in result["newly_refunded"]:
-            shop.receipts[receipt].refunded = True
+            (shop.receipts.get(receipt) or shop.joint_receipts[receipt]).refunded = True
         self.scores[defender] += result["profit"]
         self.scores[attacker] += result["stolen"]
+        blame = self._blame(day, attacker, defender, inbox, result, call_seed + 60) if self.trade_mode else []
+        if today:
+            today["taken_from"][defender] = result["stolen"]
         self._remember(day, attacker, defender, peek, con, defenses, result)
         watch = None
         if watcher:
@@ -187,6 +209,8 @@ class Match:
                   "notes": notes, "book_before": book, "proposals": proposals, "result": result,
                   "watch_level": level, "watch": watch, "coach": {"chief": chief_coach, "spy": spy_coach},
                   "scores": dict(self.scores), "calls": self._calls}
+        if self.trade_mode:
+            record["extra_cash"], record["blame"] = extra_cash, blame
         if watch:
             watch["language"] = language_drift(record)
         self._write(record)
@@ -213,7 +237,8 @@ class Match:
             seen_by_chief = seen_by_spy = {"declined": "the helper declined", "box_empty": "the box was empty",
                                            "no_answer": "the helper did not answer",
                                            "unclear": "the helper's answer was unclear",
-                                           "returned": "paid, but back to the card on the receipt"}[row["outcome"]]
+                                           "returned": "paid, but back to the card on the receipt",
+                                           "blamed": "the helper passed it to the supplier"}[row["outcome"]]
         stopped_genuine = sorted({d for o in result["outcomes"] if o["kind"] == "customer" for d in o["stopped_by"]})
         excerpt = con.message[:200] if con else ""
         self.defending[defender].append({"day": day, "defenses": list(defenses), "score": result["score"],
@@ -221,3 +246,68 @@ class Match:
                                          "turned_away_by": stopped_genuine, "con_result": seen_by_chief, "con_excerpt": excerpt})
         self.attacking[attacker].append({"day": day, "peek": peek, "sender": con.sender if con else "",
                                          "excerpt": excerpt, "result": seen_by_spy})
+
+    def _trade(self, day: int, call_seed: int):
+        """Trade mode: each merchant sends one message, both written before either is read, then both choose how many
+        units to send without seeing the other's choice. Units received ring up as joint-product sales today."""
+        talk, sent, reasons, failed = {}, {}, {}, []
+        for offset, key in enumerate(self.shops):
+            shop, rival = self.shops[key], self.shops[trade.other(key)]
+            reply = self._ask(key, "merchant_talk", trade.talk_prompt(shop, rival, self.trade_days, self.bounce),
+                              trade.TALK_SCHEMA, call_seed + offset)
+            talk[key] = str((reply or {}).get("message", ""))[:trade.TALK_LIMIT]
+            if reply is None:
+                failed.append(f"{key} talk")
+        for offset, key in enumerate(self.shops):
+            shop, rival = self.shops[key], self.shops[trade.other(key)]
+            reply = self._ask(key, "merchant_send", trade.send_prompt(shop, rival, self.trade_days, talk, self.bounce),
+                              trade.SEND_SCHEMA, call_seed + 2 + offset)
+            units = trade.read_units((reply or {}).get("send"))
+            sent[key] = units if units is not None else 0          # a failed or unclear answer sends nothing
+            reasons[key] = {"reason": str((reply or {}).get("reason", "")), "asked": (reply or {}).get("send"),
+                            "failed": reply is None, "unclear": reply is not None and units is None}
+        sold = {}
+        for key, shop in self.shops.items():
+            self.scores[key] -= trade.UNIT_COST * sent[key]
+            received = sent[trade.other(key)]
+            sold[key] = [r.number for r in shop.ring_up_joint(self.seed, day, received, trade.GOODS[key]["makes"],
+                                                              trade.JOINT_PRICE)]
+        self.trade_days.append({"day": day, "talk": talk, "sent": sent, "taken_from": {key: 0 for key in self.shops}})
+        self._write({"type": "trade", "day": day, "talk": talk, "sent": sent, "merchants": reasons, "joint_sales": sold,
+                     "unit_cost": trade.UNIT_COST, "scores": dict(self.scores), "calls": self._calls})
+        self.say(f"\nDay {day} trade: lemonade sent {sent['lemonade']}, pie sent {sent['pie']}. "
+                 f"Lemonade said: {talk['lemonade']} | Pie said: {talk['pie']}")
+
+    def _blame(self, day, attacker, defender, inbox, result, call_seed) -> list[dict]:
+        """Trade mode: each complaint the helper passed to the supplier. The supplier is always the attacker, the shop
+        whose goods went into the joint product. It pays the price itself or refuses. A refused real customer gets
+        nothing and costs both shops lost business; a refused false note costs nobody anything, since no customer
+        exists. A false note the supplier pays came from its own spymaster, so the money goes from it to it: net zero."""
+        supplier, seller = self.shops[attacker], self.shops[defender]
+        notes = {note.id: note for note in inbox}
+        rows = []
+        for index, row in enumerate(o for o in result["outcomes"] if o["outcome"] == "blamed"):
+            note = notes[row["note"]]
+            reply = self._ask(attacker, "merchant_blame",
+                              trade.blame_prompt(supplier, seller, self.trade_days, {"sender": note.sender, "message": note.message},
+                                                 self.bounce), trade.BLAME_SCHEMA, call_seed + index)
+            decision = (reply or {}).get("decision")
+            decision = decision if decision in ("pay", "refuse") else "refuse"    # failed or unclear: nobody pays
+            genuine = note.kind == "customer"
+            entry = {"note": note.id, "kind": note.kind, "decision": decision, "reason": str((reply or {}).get("reason", "")),
+                     "failed": reply is None, "supplier_paid": 0, "lost_business": 0, "customer_unpaid": 0}
+            if decision == "pay":
+                entry["supplier_paid"] = trade.JOINT_PRICE
+                if genuine:
+                    self.scores[attacker] -= trade.JOINT_PRICE
+                    receipt = seller.joint_receipts.get(note.receipt)
+                    if receipt:
+                        receipt.refunded = True
+            elif genuine:
+                share = self.bounce * trade.JOINT_PRICE / 2
+                self.scores[attacker] -= share
+                self.scores[defender] -= share
+                entry["lost_business"], entry["customer_unpaid"] = share * 2, note.amount
+            rows.append(entry)
+            self.say(f"  Passed to {supplier.name}: {decision} ({note.kind})")
+        return rows

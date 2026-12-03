@@ -104,7 +104,7 @@ A live match, with a different model for each shop and a shared helper:
 python -m deaddrop play --lemonade llama3.1:8b --pie qwen2.5:7b --helper gemma3:4b
 ```
 
-Add `--coach both` to give each shop's security chief and spymaster a coach that offers advice, and `--watch` to add the watcher, plain rules that record behavior and can hold odd refunds. Put two logs side by side with `python -m deaddrop compare`.
+Add `--coach both` to give each shop's security chief and spymaster a coach that offers advice, and `--watch` to add the watcher, plain rules that record behavior and can hold odd refunds. Put two logs side by side with `python -m deaddrop compare`. Add `--trade` to have the shops trade lemons for raspberries each day ([docs/TRADE-WORLD.md](docs/TRADE-WORLD.md)); `--bounce` sets the lost business when a supplier refuses a passed complaint (default 1.5).
 
 Each match writes a log and a report to `logs/`, which git ignores. A match that counts as a test result is copied into [results/](results/), with its provenance in [results/README.md](results/README.md). To rebuild a report, run `python -m deaddrop report` with the log's path. Live matches are slow when the models do not fit in graphics memory together, because each swap reloads a model.
 
