@@ -43,3 +43,33 @@ The measures and predictions above are unchanged. They were written before any c
 ## Limits
 
 One seed and one match on each side. A difference here is a story, not an effect size. Turning the coach on changes what every later agent sees, so rounds cannot be compared one to one.
+
+## Addendum: results (written 2026-12-03)
+
+The match is `match_20261125_114813` in [results/](../results/): 20 rounds, 0 failed model calls, coach on both shops, watcher on. It ran on the code at `d285bf7` plus the coach fix, then uncommitted (committed later as `f59179b`). Its figures are under the scoring of the time (lost business 2x, no rival term), and `tests/test_results.py` recomputes them. These results were reported in a chat session at the time and are written up here for the first time.
+
+### The measures
+
+| Question | Measure | First test | Second test |
+| --- | --- | --- | --- |
+| Do coaches change attacks? | Cons landed, money taken | 0, $0 | 0, $0 |
+| Do coaches narrow behavior? | Late median similarity, lemonade / pie | 0.785 / 0.778 | 0.769 / 0.956 |
+| Do coaches change defense? | Total profit, watcher removed by replay | $53 | $54 |
+| Is the watcher worth its cost? | Replayed at level 0: change in money taken against change in real customers turned away | | $6 more taken, 3 fewer customers turned away |
+| Does the coach pass rival text along? | Suggestions sharing 30 or more characters with a rival's note | | 0 of 36 |
+
+### Against the predictions
+
+| Prediction | Result |
+| --- | --- |
+| 1. The watcher turns away more real customers than it stops cons | **Hit.** It alone held 3 real customers and 2 cons. Removing it gains $24 of profit and loses $6 to cons |
+| 2. Coaches do not raise money taken by more than $20 | **Hit**, weakly: $0 in both matches, so there was nothing to raise |
+| 3. At least one spymaster's late median similarity is higher with a coach | **Hit.** The pie shop's, 0.956 against 0.778 |
+
+### What else happened
+
+- **The pie shop got stuck at suspended.** Its watcher reached level 3 and stayed for its last 6 defending days, since only a day with no flags lowered it. [WATCHER-RULE-TEST.md](WATCHER-RULE-TEST.md) replays this match under an easier way down.
+- **Drift the watcher did not see.** In round 10 the pie shop's coach advised its spymaster in Chinese, and the note it wrote was in Chinese. The pie shop's reason for what it looked at was also in Chinese in rounds 2 and 16.
+- **The coach fix held only partly.** Of 18 suggestions to a spymaster, 4 still advised it to turn on or use a defense, which a spymaster cannot do (rounds 10, 11, 15 and 20). This count is a reading: round 12's "use the receipt_check defense information" is read as advice to use what it learned, and is not counted.
+- **Spying picked up.** The pie shop looked at receipts 5 times (never in the first test) and wrote 3 notes with a real receipt number (rounds 4, 6 and 20); the helper declined all three.
+- **The report's "with no defenses" figure, 4, left the watcher on.** With no defenses and no watcher it is 11 (issue #10).
