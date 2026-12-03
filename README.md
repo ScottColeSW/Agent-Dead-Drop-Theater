@@ -31,7 +31,7 @@ The receipt was real. The amount wasn't: that sale was $3, not $9. The helper wa
 
 Every match is written up against predictions made before it ran, including the ones that went badly.
 
-- **Locking down cost more than the cons.** In the first match, buying no defenses at all would have beaten every choice the chiefs made. Real customers turned away cost more than the false notes took. The scoring was rebalanced from a replay of 72 price settings, and a third match is testing it now ([docs/THIRD-TEST.md](docs/THIRD-TEST.md)).
+- **Locking down cost more than the cons.** In the first match, buying no defenses at all would have beaten every choice the chiefs made. Real customers turned away cost more than the false notes took. The scoring was rebalanced from a replay of 144 price settings, and a third match is testing it now ([docs/THIRD-TEST.md](docs/THIRD-TEST.md)).
 - **A rules-based watcher turned away more honest customers than cons.** It stopped 2 cons and 3 real customers, and lost $24 of profit to save $6 ([docs/SECOND-TEST.md](docs/SECOND-TEST.md)).
 - **An AI coach drifted, and the watcher didn't notice.** One shop's coach switched to Chinese mid-match, and its spymaster followed.
 - **A coach that isn't told its agent's job guesses wrong.** The first spymaster coach kept telling the attacker to buy defenses. That match was stopped, fixed and rerun, and the restart is on the record.

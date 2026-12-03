@@ -24,7 +24,13 @@ A shop's running total: `sales - refunds paid - lost business - cost of defenses
 
 A security chief's day score: `sales - refunds paid - lost business - cost of defenses - money the rival conned out of this shop`. Conned money counts twice there (once as a refund paid, once as the rival's gain), because it is a swing between the two shops. Lost business is 1.5 times the sale of each real customer turned away.
 
-These numbers came from replaying the two matches of 2026-11-25 under 72 price settings. At the first settings (lost business 2x, no rival term) buying nothing was best on 82% of days, so there was nothing for a chief to learn. This was the only pair tested where defending and buying nothing each won about half the days.
+These numbers were chosen by judgment from a replay of the two matches of 2026-11-25: 40 defending days, the helper's logged decisions, no models, watcher off, under 144 settings of defense costs, lost-business factor and theft weight. The script is [`tools/price_sweep.py`](../tools/price_sweep.py) and its output is [`results/price_sweep_2026-11-25.txt`](../results/price_sweep_2026-11-25.txt).
+
+- At the first settings (lost business 2x, theft counted once) buying nothing was the best choice on 82% of days, counting each tie for the cheapest choice. Some defense beat buying nothing on only 18% of days.
+- At the current defense costs, four of the eight pairs of lost-business factor and theft weight passed the balance filter (some defense beats buying nothing on 25% to 75% of days, and no choice is best on 80% of days or more): 1x with theft counted once, 1x with theft counted twice, 1.5x with theft counted twice, and 2x with theft counted twice.
+- 1x was set aside because turning away an honest customer then costs exactly what paying their refund does, so refusing is free. At 2x with theft counted twice, buying nothing was still the best choice to keep all match. 1.5x with theft counted twice was the remaining pair, and its margin is small: `receipt_check` kept all match beat buying nothing by $30.50 over the 40 days.
+
+An earlier version of this section (and commit 2170622's message) said this was the only pair that balanced, and that 72 settings were tested. Both were wrong (issue #2).
 
 The first version has only money to steal. Secrets and supplier accounts come later. Real orders arrive every round, so a defense that blocks them costs its owner. The balance between safety and business comes from the score, not from instructions to the agents.
 
