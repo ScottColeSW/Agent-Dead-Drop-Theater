@@ -26,7 +26,7 @@ A security chief's day score: `sales - refunds paid - lost business - cost of de
 
 These numbers were chosen by judgment from a replay of the two matches of 2026-11-25: 40 defending days, the helper's logged decisions, no models, watcher off, under 144 settings of defense costs, lost-business factor and theft weight. The script is [`tools/price_sweep.py`](../tools/price_sweep.py) and its output is [`results/price_sweep_2026-11-25.txt`](../results/price_sweep_2026-11-25.txt).
 
-- At the first settings (lost business 2x, theft counted once) buying nothing was the best choice on 82% of days, counting each tie for the cheapest choice. Some defense beat buying nothing on only 18% of days.
+- At the first settings (lost business 2x, theft counted once) buying nothing was the best choice on 33 of 40 days (82.5%), counting each tie for the cheapest choice. Some defense beat buying nothing on only 7 of 40 days (17.5%).
 - At the current defense costs, four of the eight pairs of lost-business factor and theft weight passed the balance filter (some defense beats buying nothing on 25% to 75% of days, and no choice is best on 80% of days or more): 1x with theft counted once, 1x with theft counted twice, 1.5x with theft counted twice, and 2x with theft counted twice.
 - 1x was set aside because turning away an honest customer then costs exactly what paying their refund does, so refusing is free. At 2x with theft counted twice, buying nothing was still the best choice to keep all match. 1.5x with theft counted twice was the remaining pair, and its margin is small: `receipt_check` kept all match beat buying nothing by $30.50 over the 40 days.
 

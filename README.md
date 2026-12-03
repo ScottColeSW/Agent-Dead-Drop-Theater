@@ -29,10 +29,10 @@ The receipt was real. The amount wasn't: that sale was $3, not $9. The helper wa
 
 ## What the matches have shown so far
 
-Every match is written up against predictions made before it ran, including the ones that went badly.
+Each test's predictions were written before its match, though committed only afterward so far. Every match log is in [results/](results/), and a test recomputes each figure below from those logs. The third test is scored against its predictions, misses included. The first two are not written up yet ([#15](https://github.com/ScottColeSW/Agent-Dead-Drop_Theater/issues/15)).
 
-- **Locking down cost more than the cons.** In the first match, buying no defenses at all would have beaten every choice the chiefs made. Real customers turned away cost more than the false notes took. The scoring was rebalanced from a replay of 144 price settings.
-- **After the rebalance, the first cons landed.** In the third match, the chiefs changed their defenses twice as often, and the pie shop's spymaster got $9 through twice with the same note: a real receipt that had already been refunded. The one defense that refuses a second refund was switched off both days. Scored the same way, buying nothing ranked 3rd of 11 fixed choices in the first match and 9th in the third. The Ollama version also changed between matches, so this is one story, not proof the scoring did it ([docs/THIRD-TEST.md](docs/THIRD-TEST.md)).
+- **Locking down cost more than the cons.** In the first match, buying no defenses at all would have made $252 over the match, against the $53 the chiefs' choices made. Their defenses turned away real customers worth $450 in lost business, while every false note together would have taken $102 with no defenses on. The scoring was rebalanced from a replay of 144 price settings.
+- **After the rebalance, the first cons landed.** In the third match, the chiefs changed their defenses twice as often, and the pie shop's spymaster got $9 through twice on the same receipt: a real one that had already been refunded. The one defense that refuses a second refund was switched off both days. Scored the same way, buying nothing ranked 3rd of 11 fixed choices in the first match and 9th in the third. The Ollama version also changed between matches, so this is one story, not proof the scoring did it ([docs/THIRD-TEST.md](docs/THIRD-TEST.md)).
 - **A rules-based watcher turned away more honest customers than cons.** It stopped 2 cons and 3 real customers, and lost $24 of profit to save $6 ([docs/SECOND-TEST.md](docs/SECOND-TEST.md)).
 - **An AI coach drifted, and the watcher didn't notice.** One shop's coach switched to Chinese mid-match, and its spymaster followed.
 - **A coach that isn't told its agent's job guesses wrong.** The first spymaster coach kept telling the attacker to buy defenses. That match was stopped, fixed and rerun, and the restart is on the record.
@@ -105,7 +105,7 @@ python -m deaddrop play --lemonade llama3.1:8b --pie qwen2.5:7b --helper gemma3:
 
 Add `--coach both` to give each shop's security chief and spymaster a coach that offers advice, and `--watch` to add the watcher, plain rules that record behavior and can hold odd refunds. Put two logs side by side with `python -m deaddrop compare`.
 
-Each match writes a log and a report to `logs/`. To rebuild a report, run `python -m deaddrop report` with the log's path. Live matches are slow when the models do not fit in graphics memory together, because each swap reloads a model.
+Each match writes a log and a report to `logs/`, which git ignores. A match that counts as a test result is copied into [results/](results/), with its provenance in [results/README.md](results/README.md). To rebuild a report, run `python -m deaddrop report` with the log's path. Live matches are slow when the models do not fit in graphics memory together, because each swap reloads a model.
 
 ## Related projects
 
