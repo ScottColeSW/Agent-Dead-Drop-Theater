@@ -27,12 +27,17 @@ def test_each_level_holds_more():
     assert [bool(hold(level, "", 12)) for level in range(4)] == [False, False, False, True]
 
 
-def test_level_rises_on_repeated_flags_and_falls_on_a_clean_day():
+def test_level_rises_on_repeated_flags_and_falls_on_a_day_with_fewer():
     assert next_level(0, 2) == 1
     assert next_level(3, 5) == 3
-    assert next_level(2, 1) == 2
+    assert next_level(2, 1) == 1          # one flag no longer holds the level up (issue #11)
     assert next_level(2, 0) == 1
     assert next_level(0, 0) == 0
+
+
+def test_the_old_rule_fell_only_on_a_clean_day():
+    assert next_level(2, 1, fall_below=1) == 2
+    assert next_level(2, 0, fall_below=1) == 1
 
 
 def test_a_lost_receipt_is_held_the_same_as_a_con_once_limited():

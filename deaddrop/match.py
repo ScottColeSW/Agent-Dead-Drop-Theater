@@ -9,7 +9,7 @@ from . import agents
 from .defenses import CATALOG, MAX_DEFENSES
 from .models import ModelError
 from .referee import read_amount, resolve
-from .watcher import Watcher, echoes
+from .watcher import Watcher, echoes, language_drift
 from .world import Note, Shop
 
 TEMPERATURES = {"chief": 0.4, "coach": 0.4, "peek": 0.6, "con": 0.8, "helper": 0.0}
@@ -187,13 +187,16 @@ class Match:
                   "notes": notes, "book_before": book, "proposals": proposals, "result": result,
                   "watch_level": level, "watch": watch, "coach": {"chief": chief_coach, "spy": spy_coach},
                   "scores": dict(self.scores), "calls": self._calls}
+        if watch:
+            watch["language"] = language_drift(record)
         self._write(record)
         from .report import debrief
         self.say(f"  {debrief(record)}")
         if watch:
             helper = watch["helper"]
             self.say(f"  Watcher: {len(helper['flags'])} odd refund(s), level {helper['level_before']} -> {helper['level_after']}; "
-                     f"note similarity {watch['spy']['similarity']}")
+                     f"note similarity {watch['spy']['similarity']}"
+                     f"{'; out of English: ' + ', '.join(watch['language']) if watch['language'] else ''}")
         self.say(f"  Real customers paid {result['served']}, turned away {result['turned_away']}. "
                  f"Scores: lemonade ${self.scores['lemonade']}, pie ${self.scores['pie']}")
 
