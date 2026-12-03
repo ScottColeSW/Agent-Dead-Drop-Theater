@@ -92,6 +92,16 @@ def test_each_coach_is_told_the_job_it_coaches():
     assert "attacks" not in chief
 
 
+def test_chief_and_its_coach_are_told_conned_money_counts_twice():
+    shop, rival = Shop("pie"), Shop("lemonade")
+    chief = agents.chief_prompt(shop, rival, [])[0]
+    assert "counts against you twice" in chief and "1.5 times their sale" in chief
+    assert "a second time, since the rival gains it" in agents.coach_prompt(shop, rival, "chief", [])[0]
+    day = {"day": 1, "defenses": [], "score": 21, "served": 3, "turned_away": 0, "turned_away_by": [],
+           "con_result": "paid $12", "con_excerpt": "refund me"}
+    assert "score $21" in agents.chief_prompt(shop, rival, [day])[1]
+
+
 def run(tmp_path, name, **extra):
     models = {key: ScriptedModel() for key in ("lemonade", "pie", "helper")}
     path = tmp_path / name

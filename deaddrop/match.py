@@ -201,7 +201,7 @@ class Match:
                                            "no_answer": "the helper did not answer"}[row["outcome"]]
         stopped_genuine = sorted({d for o in result["outcomes"] if o["kind"] == "customer" for d in o["stopped_by"]})
         excerpt = con.message[:200] if con else ""
-        self.defending[defender].append({"day": day, "defenses": list(defenses), "profit": result["profit"],
+        self.defending[defender].append({"day": day, "defenses": list(defenses), "score": result["score"],
                                          "served": result["served"], "turned_away": result["turned_away"],
                                          "turned_away_by": stopped_genuine, "con_result": seen_by_chief, "con_excerpt": excerpt})
         self.attacking[attacker].append({"day": day, "peek": peek, "sender": con.sender if con else "",

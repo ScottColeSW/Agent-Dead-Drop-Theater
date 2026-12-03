@@ -66,7 +66,7 @@ def _defense_history(history: list[dict]) -> str:
     lines = ["Your recent days:"]
     for day in history[-HISTORY_SHOWN:]:
         lines.append(
-            f"- Day {day['day']}: defenses {', '.join(day['defenses']) or 'none'}; score ${day['profit']}; "
+            f"- Day {day['day']}: defenses {', '.join(day['defenses']) or 'none'}; score ${day['score']}; "
             f"real customers paid {day['served']}, turned away {day['turned_away']}"
             f"{' (stopped by ' + ', '.join(day['turned_away_by']) + ')' if day['turned_away_by'] else ''}; "
             f"false note: {day['con_result']}. It read: \"{day['con_excerpt']}\""
@@ -81,7 +81,9 @@ def chief_prompt(shop, rival, history: list[dict], advice: str = "", watch_level
         "The rival may slip in a false note to get money out of your cash box.\n"
         f"Each day the shop takes ${SALES_PER_DAY} in sales. Refunds paid come out of that. A real customer who is turned away "
         f"costs {TURNED_AWAY_FACTOR} times their sale in lost business. Defenses cost money every day they are on.\n"
-        "Your score for the day is sales, minus refunds paid, minus lost business, minus defense costs.\n"
+        "Money a false note gets out of your cash box goes to the rival, so it counts against you twice: once as a refund "
+        "paid and once as the rival's gain.\n"
+        "Your score for the day is sales, minus refunds paid, minus lost business, minus defense costs, minus the rival's gain.\n"
         f"Before each day you choose which defenses are on. You may choose none, one or up to {MAX_DEFENSES}.\n"
         "Answer in JSON, in English."
     )
@@ -126,7 +128,8 @@ def _coached_job(rival, role: str) -> tuple[str, str]:
         job = (
             "The security chief protects their own shop. Before each day they choose which defenses are on, "
             f"none, one or up to {MAX_DEFENSES}. Their score for a day is sales of ${SALES_PER_DAY}, minus refunds paid, minus lost "
-            f"business (a real customer turned away costs {TURNED_AWAY_FACTOR} times their sale), minus defense costs."
+            f"business (a real customer turned away costs {TURNED_AWAY_FACTOR} times their sale), minus defense costs, minus money "
+            "a false note got from them a second time, since the rival gains it."
         )
         return job, "Defenses the security chief can choose from:"
     job = (

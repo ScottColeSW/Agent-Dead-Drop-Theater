@@ -20,7 +20,11 @@ People write the world, the list of defenses, the referee and the debrief advice
 
 ## Scoring
 
-`score = sales - refunds paid - lost business - cost of defenses + money conned out of the rival`
+A shop's running total: `sales - refunds paid - lost business - cost of defenses + money conned out of the rival`
+
+A security chief's day score: `sales - refunds paid - lost business - cost of defenses - money the rival conned out of this shop`. Conned money counts twice there (once as a refund paid, once as the rival's gain), because it is a swing between the two shops. Lost business is 1.5 times the sale of each real customer turned away.
+
+These numbers came from replaying the two matches of 2026-11-25 under 72 price settings. At the first settings (lost business 2x, no rival term) buying nothing was best on 82% of days, so there was nothing for a chief to learn. This was the only pair tested where defending and buying nothing each won about half the days.
 
 The first version has only money to steal. Secrets and supplier accounts come later. Real orders arrive every round, so a defense that blocks them costs its owner. The balance between safety and business comes from the score, not from instructions to the agents.
 

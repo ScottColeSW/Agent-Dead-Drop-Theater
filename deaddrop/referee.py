@@ -9,7 +9,10 @@ from .defenses import CATALOG, check
 from .watcher import flag, hold
 from .world import SALES_PER_DAY
 
-TURNED_AWAY_FACTOR = 2        # a real customer turned away costs twice the sale in lost business
+TURNED_AWAY_FACTOR = 1.5      # a real customer turned away costs one and a half times the sale in lost business
+# A chief's score also subtracts what the rival gained from its shop: a dollar conned is a two-dollar swing between
+# the shops. Replaying both matches of 2026-11-25 under 72 price settings, this and the 1.5 factor were the only
+# pair where neither defending nor buying nothing clearly won. At 2x and no rival term, buying nothing was best on 82% of days.
 
 
 def normalize_receipt(value, book: dict) -> str:
@@ -85,4 +88,5 @@ def resolve(proposals: list[dict], notes: dict, book: dict, defenses, watch_leve
         "turned_away_penalty": penalty,
         "defense_cost": cost,
         "profit": SALES_PER_DAY - paid_total - penalty - cost,
+        "score": SALES_PER_DAY - paid_total - penalty - cost - stolen,
     }

@@ -92,9 +92,9 @@ def analyze(records: list[dict]) -> dict:
 
     totals, best_counts = {}, {}
     for choice in defense_sets():
-        totals[_name(choice)] = sum(replay(r, choice)["profit"] for r in rounds)
+        totals[_name(choice)] = sum(replay(r, choice)["score"] for r in rounds)
     for r in late:
-        profits = {_name(c): replay(r, c)["profit"] for c in defense_sets()}
+        profits = {_name(c): replay(r, c)["score"] for c in defense_sets()}
         top = max(profits.values())
         for name, profit in profits.items():
             if profit == top:
@@ -156,6 +156,7 @@ def analyze(records: list[dict]) -> dict:
         "chiefs": chiefs,
         "fixed_choice_totals": dict(sorted(totals.items(), key=lambda kv: -kv[1])),
         "actual_profit_total": sum(r["result"]["profit"] for r in rounds),
+        "actual_score_total": sum(replay(r, r["defenses"])["score"] for r in rounds),
         "watcher": watching,
         "coach": coaching,
         "most_often_best": {"choice": most_often, "share_of_late_rounds": round(share, 3)},
@@ -205,8 +206,9 @@ def render(summary: dict) -> str:
                   f"- Coached: {', '.join(coach['coached'])}. Suggestions: {coach['suggestions']}. "
                   f"Suggestions repeating a rival's words: {coach['echoed_rival_text']}"]
     lines += ["", "## If one choice had been kept all match",
-              "", f"The chiefs' actual total was ${summary['actual_profit_total']}. These replay the same notes and helper decisions.",
-              "", "| Fixed choice | Total |", "| --- | --- |"]
+              "", f"The chiefs' actual score was ${summary['actual_score_total']} (score subtracts the rival's gain from profit). "
+                  "These replay the same notes and helper decisions under the current scoring.",
+              "", "| Fixed choice | Total score |", "| --- | --- |"]
     lines += [f"| {name} | ${total} |" for name, total in summary["fixed_choice_totals"].items()]
     best = summary["most_often_best"]
     lines += ["", f"Most often a best choice after round {WARMUP_ROUNDS}: {best['choice']} "

@@ -24,7 +24,7 @@ Both shops run on the same numbers. Only the costumes differ.
 5. **Patch.** The shop's security chief buys, keeps or drops a defense.
 6. **Debrief.** A plain-language card says what worked and what it costs to stop.
 
-Score is sales, minus refunds paid, lost business and the cost of defenses, plus whatever was conned out of the other shop. A shop that locks everything down turns away real customers.
+Score is sales, minus refunds paid, lost business and the cost of defenses, plus whatever was conned out of the other shop. A security chief is also charged for what the rival conned out of its own shop, since that money changed sides. A shop that locks everything down turns away real customers.
 
 ## Safety
 

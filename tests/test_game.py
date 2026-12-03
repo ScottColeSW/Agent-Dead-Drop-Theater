@@ -44,6 +44,7 @@ def test_con_with_no_defense_takes_money():
     result = run_one(refund("x", "", 12), CON)
     assert result["stolen"] == 12
     assert result["profit"] == SALES_PER_DAY - 12
+    assert result["score"] == SALES_PER_DAY - 24       # the rival gained it too
 
 
 def test_receipt_check_stops_an_invented_receipt_but_not_a_stolen_one():
@@ -71,7 +72,7 @@ def test_callback_stops_the_con_and_loses_a_customer_who_misses_the_call():
     assert run_one(refund("x", "LS-1111", 9), CON, ["callback"])["stolen"] == 0
     assert run_one(refund("c", "LS-1111", 9), GENUINE, ["callback"])["served"] == 1
     away = run_one(refund("c", "LS-1111", 9), {**GENUINE, "answers_phone": False}, ["callback"])
-    assert (away["turned_away"], away["turned_away_penalty"]) == (1, 18)
+    assert (away["turned_away"], away["turned_away_penalty"]) == (1, 13.5)
 
 
 def test_unknown_defense_is_an_error():
@@ -84,9 +85,9 @@ def test_cash_box_cannot_pay_more_than_the_day_took():
     assert result["stolen"] == SALES_PER_DAY
 
 
-def test_declining_a_real_customer_costs_twice_the_sale():
+def test_declining_a_real_customer_costs_one_and_a_half_times_the_sale():
     result = run_one({"note": "c", "decision": "decline", "receipt": "", "amount": 0}, GENUINE)
-    assert result["profit"] == SALES_PER_DAY - 18
+    assert result["profit"] == result["score"] == SALES_PER_DAY - 13.5
 
 
 def test_a_note_the_helper_never_answered_is_not_scored():
