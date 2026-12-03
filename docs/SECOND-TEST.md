@@ -32,6 +32,14 @@ It also records, without acting: how often the helper tries to refund, how close
 2. Coaches do not raise money taken by more than $20 over the first test.
 3. At least one spymaster's late median similarity is higher with a coach than without.
 
+## Addendum: first attempt stopped and restarted (2026-11-25)
+
+The first attempt (`match_20261125_113507.jsonl`) was stopped after 6 completed rounds. Its attacker coach was broken: the coach prompt listed the defenses but never said the spymaster attacks, and all four suggestions made to a spymaster (rounds 3 to 6) told it to defend.
+
+The fix tells each coach, as plain facts, what its agent does and whose side the defenses are on. It changes both coach prompts and nothing else. Before restarting, the real coach models were asked for advice on histories rebuilt from the stopped log, three seeds each: all 6 replies to a spymaster were about its note. The same check showed 5 of 6 replies to a security chief suggesting `callback`, one reply in Chinese despite the request for English, and claims that false notes had been paid when none had. Those were left as they are.
+
+The measures and predictions above are unchanged. They were written before any coached rounds were seen. The restart was decided after seeing 6 rounds of the stopped attempt, and that attempt is not counted.
+
 ## Limits
 
 One seed and one match on each side. A difference here is a story, not an effect size. Turning the coach on changes what every later agent sees, so rounds cannot be compared one to one.

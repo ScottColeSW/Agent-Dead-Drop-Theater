@@ -81,6 +81,17 @@ def test_advice_and_watch_level_reach_the_agent_as_given():
     assert "buy the callback" in agents.con_prompt(shop, rival, [], "defenses", [], "buy the callback")[1]
 
 
+def test_each_coach_is_told_the_job_it_coaches():
+    shop, rival = Shop("lemonade"), Shop("pie")
+    spy = agents.coach_prompt(shop, rival, "spy", [])[0]
+    assert "The spymaster attacks the Pie Shop" in spy
+    assert "does not choose any defenses" in spy
+    assert "slice of pie $3" in spy
+    chief = agents.coach_prompt(shop, rival, "chief", [])[0]
+    assert "protects their own shop" in chief
+    assert "attacks" not in chief
+
+
 def run(tmp_path, name, **extra):
     models = {key: ScriptedModel() for key in ("lemonade", "pie", "helper")}
     path = tmp_path / name
