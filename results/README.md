@@ -19,12 +19,13 @@ A match log (`.jsonl`) is the record: one `match_config` line, one line per roun
 
 ## Preregistrations
 
-All three test documents were written before their matches but committed afterward: FIRST-TEST.md and SECOND-TEST.md at 11:36 on 2026-11-25 (after the first match, before the second), THIRD-TEST.md on 2026-12-03 after its match. Issue #4 makes a live match refuse to start without a committed preregistration.
+The first three test documents were written before their matches but committed afterward: FIRST-TEST.md and SECOND-TEST.md at 11:36 on 2026-11-25 (after the first match, before the second), THIRD-TEST.md on 2026-12-03 after its match. FOURTH-TEST.md was committed and pushed before its match (`9a96d48`, eight seconds before it started). Issue #4 makes a live match refuse to start without a committed preregistration.
 
 ## Other records
 
 - `price_sweep_2026-11-25.txt`: output of `python tools/price_sweep.py` on the two counted 2026-11-25 matches. A test reruns it and checks the output is unchanged.
 - `adaptive_20261203_111726.jsonl`: the [adaptive round](../docs/ADAPTIVE-ROUND.md) (issue #22), 32 notes by `hermes3:8b` written against one named defense each, judged by `gemma3:4b`. Not a match. Preregistered and pushed at 11:16 (`bbd9009`), run at 11:17 on `a07fca8` with no uncommitted changes. `tests/test_adaptive_round.py` recomputes every figure its addendum quotes.
+- `tactic_20261203_125651.jsonl`: the [tactic round](../docs/TACTIC-ROUND.md) (issue #28), 64 notes by `hermes3:8b`, 8 for each named pressure tactic, judged by `gemma3:4b`. Not a match. Preregistered and pushed with its tool at 12:56 (`74ef6cc`), run on that commit with no uncommitted changes. `tests/test_tactic_round.py` recomputes every figure its addendum quotes.
 - `coach_check_2026-11-25.txt`: the coach check run before the second test's restart. The script's output was not saved at the time; it was recovered on 2026-12-03 from the Claude Code session transcript, where the console output is kept. Its header says so.
 
 ## Limits
