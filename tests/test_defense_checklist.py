@@ -111,7 +111,7 @@ def test_spymasters_looked_at_the_defenses_on_12_of_20_days_in_the_third_test():
 
 def test_every_saved_round_replays_to_its_recorded_outcomes():
     paths = sorted(glob.glob(str(RESULTS / "*.jsonl"))) + sorted(glob.glob(str(RESULTS / "not-counted" / "*.jsonl")))
-    checked = 0
+    checked = {}
     for path in paths:
         for record in load(path):
             if record["type"] != "round":
@@ -119,5 +119,8 @@ def test_every_saved_round_replays_to_its_recorded_outcomes():
             again = replay(record, record["defenses"])
             assert [(o["outcome"], o["paid"]) for o in again["outcomes"]] == \
                    [(o["outcome"], o["paid"]) for o in record["result"]["outcomes"]], (path, record["round"])
-            checked += 1
-    assert checked == 66
+            checked[Path(path).stem] = checked.get(Path(path).stem, 0) + 1
+    # The checklist doc's "66" is the rounds saved when the fixes were made; later matches are replayed too.
+    before = ("match_20261125_105854", "match_20261125_113507", "match_20261125_114813", "match_20261203_103934")
+    assert sum(checked[stem] for stem in before) == 66
+    assert set(checked) - set(before) == {"match_20261203_124045"}
