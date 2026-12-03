@@ -37,3 +37,39 @@ Replayed on the three counted matches (`results/`), each as if the chiefs had a 
 - A replay on the same notes and helper decisions. Chiefs and spymasters who knew about this defense would have chosen and written differently. Only a live match tests that.
 - The cost and the wait are guesses. Prediction 4 in particular moves with the price.
 - The author of the defense (Claude, this session) also wrote the predictions.
+
+## Addendum: results (2026-12-03)
+
+The preregistration above was committed and pushed at 12:35 (`bebe26f`), before the defense was written. The defense was committed in `53769a7`, then the replay was run with [`tools/payment_replay.py`](../tools/payment_replay.py) (`python -m tools.payment_replay`). `tests/test_original_payment.py` recomputes every figure here.
+
+### The check that follows from the rule
+
+On the adaptive round's 24 payouts, `original_payment` alone lets 8 through, all `returned`: the shop pays out $57 and the rival gets $0. As stated above, this follows from the rule.
+
+### The three matches, as if the chiefs had a fifth choice
+
+Totals over 20 rounds, current scoring, watcher off.
+
+| | First | Second | Third |
+| --- | --- | --- | --- |
+| `original_payment` | $199 | $214 | $223 |
+| `receipt_check` + `once_only` | $204 | $234 | $243 |
+| `receipt_check` | $224 | $254 | $227 |
+| Best fixed choice | `receipt_check`, $224 | none, $284 | `receipt_check` + `once_only`, $243 |
+| Honest customers turned away, `original_payment` / `receipt_check` | 18 / 18 | 18 / 18 | 18 / 18 |
+
+### Against the predictions
+
+| Prediction | Result |
+| --- | --- |
+| 1. `original_payment` within $25 of `receipt_check` + `once_only` in each match | **Hit.** $5, $20 and $20 behind |
+| 2. Turns away as many honest customers as `receipt_check`, give or take 1 | **Hit.** 18 against 18 in all three |
+| 3. No single choice best in 80% or more of the third match's late rounds | **Hit.** The most often best were `receipt_check` and `once_only`, each best in 5 of 15 (33%) |
+| 4. A choice with `original_payment` is the best fixed choice in at least one match | **Miss.** In none of the three. Its best place is 3rd, in the first and third matches |
+
+### What this shows and does not show
+
+- In these matches, the cons that reached a real, unrefunded receipt were too few to pay for the extra dollar a day. In the second and third, `original_payment` trails `receipt_check` + `once_only` by exactly 20 days of $1: no con there got past that pair, so it had nothing to send back. In the first it trails by $5: it sent back $15 the pair would have paid to the rival.
+- It does what it was built for. Every con it lets through pays the rival nothing, which no other cheap defense can say. Whether that is worth $4 a day depends on how often spymasters hold real receipts. The adaptive round, where the attacker always held them, put $57 at stake on 24 payouts; the matches put $15 at stake in 60 rounds of attacks.
+- The price was not changed after seeing these results. At $3 it would tie `receipt_check` + `once_only` for best in the third match ($243) and still trail in the other two.
+- A replay, not a match. A spymaster who knew real receipts no longer pay would write differently, and a chief who knew about this defense might choose it. A live match is the test of that.
