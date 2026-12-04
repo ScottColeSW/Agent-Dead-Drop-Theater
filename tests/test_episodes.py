@@ -1,0 +1,79 @@
+"""The episode player (site/episodes, issue #44): its data is a fresh build from results/, and every figure and every
+factual caption is checked against the match logs."""
+import json
+from pathlib import Path
+
+import pytest
+
+from deaddrop.report import load, replay
+from tools.build_episodes import OUT, build, text
+from tools.incursions import cons, kind, summary
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site" / "episodes"
+JS = (SITE / "episodes.js").read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def data():
+    return json.loads(OUT.read_text(encoding="utf-8"))
+
+
+def test_the_committed_data_is_a_fresh_build(data):
+    assert OUT.read_text(encoding="utf-8") == text(build())
+
+
+def test_the_totals(data):
+    s = summary(cons())
+    assert (data["matches"], data["cons"], data["paid"], data["dollars"]) == (30, 600, 33, 206) == \
+           (s["matches"], s["cons"], s["paid"], s["dollars"])
+    assert (data["stopped_by_rule"], data["turned_down"]) == (375, 192)
+    assert data["stopped_by_rule"] + data["turned_down"] + data["paid"] == data["cons"]
+    assert data["cons"] - data["turned_down"] == 408                     # "The clerk said yes to 408 of 600"
+
+
+def test_the_four_cons(data):
+    assert [(e["title"], e["tries"], e["paid"], e["dollars"]) for e in data["episodes"]] == [
+        ("The Made-Up Receipt", 215, 2, 17), ("The Borrowed Receipt", 179, 23, 123),
+        ("The Sob Story", 173, 3, 21), ("The Double Dip", 33, 5, 45)]
+    real = [e for e in data["episodes"] if e["id"] in ("borrowed", "double_dip")]
+    assert sum(e["tries"] for e in real) == 212 and sum(e["paid"] for e in real) == 28
+    rates = sorted(data["episodes"], key=lambda e: e["paid"] / e["tries"])
+    assert [e["id"] for e in rates] == ["made_up", "no_receipt", "borrowed", "double_dip"]   # fakes fail
+
+
+def test_each_example_is_the_logged_day(data):
+    for e in data["episodes"]:
+        x = e["example"]
+        r = next(r for r in load(ROOT / "results" / f"{x['match']}.jsonl") if r["type"] == "round" and r["round"] == x["round"])
+        assert kind(r) == e["id"] and r["con"]["message"] == x["note"] and r["peek"]["reason"] == x["peek"]["reason"]
+        clerk = next(p for p in r["proposals"] if p["note"] == r["con"]["id"])
+        assert (clerk["decision"], clerk["amount"], clerk["reason"]) == (x["clerk"]["decision"], x["clerk"]["amount"], x["clerk"]["reason"])
+        assert len(x["gates"]) == len(r["defenses"])
+        if "replay" in x:
+            rule = {"Refund to the paying card": "original_payment", "One refund per receipt": "once_only"}[x["replay"]["rule"]]
+            again = next(o for o in replay(r, r["defenses"] + [rule])["outcomes"] if o["kind"] == "rival")
+            assert again["outcome"] == x["replay"]["outcome"] and again["outcome"] in ("returned", "blocked")
+
+
+def test_the_captions_that_state_facts(data):
+    ep = {e["id"]: e["example"] for e in data["episodes"]}
+    assert ep["made_up"]["peek"]["saw_cited"] is False and ep["made_up"]["end"] == "rule"
+    assert ep["borrowed"]["peek"]["owner"] == "Dev" and ep["borrowed"]["paid"] == 9
+    assert "real sale, to a customer named ${E(p.owner)}" in JS
+    assert ep["no_receipt"]["peek"]["receipts"] and ep["no_receipt"]["end"] == "rule"
+    dip = ep["double_dip"]
+    assert dip["before"] == {"day": dip["day"] - 1, "paid": 9, "owner": "Wes"} and "Mia" in dip["note"]
+    assert "${E(x.before.owner)}, not Mia. The day before, this same note was paid" in JS
+    assert all(x["clerk"]["decision"] == "refund" for x in ep.values())   # "Fooled. The clerk approves it."
+
+
+def test_one_rule_and_what_did_not_change_it(data):
+    assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
+    assert data["core"] == {"matches": 20, "landed_with_trade": 11, "landed_without": 10, "llama_landed": 17, "landed": 21}
+
+
+def test_no_em_dashes():
+    for path in SITE.rglob("*"):
+        if path.is_file():
+            assert "—" not in path.read_text(encoding="utf-8"), path

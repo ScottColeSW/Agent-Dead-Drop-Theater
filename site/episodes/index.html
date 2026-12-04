@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Drop Theater: Black Hat vs White Hat, the four cons</title>
+<meta name="description" content="Four cons AI spymasters sent again and again, replayed from recorded matches: the note, the AI clerk's answer, the shop's rules, and the one rule that would have stopped every payout.">
+<link rel="stylesheet" href="episodes.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kick">Dead Drop Theater · Episodes</div>
+    <h1>Black Hat vs White Hat<span class="slash"> /</span> the four cons</h1>
+    <p class="muted lede">Two shops, each run by AI. Every day each shop's spymaster sends the other a fake refund note, and an AI clerk decides whether to pay. Rules the shop picks can still block the money. Four cons came up again and again. Every line below is real, read word for word from the recorded matches.</p>
+    <div class="tally" id="tally"></div>
+  </header>
+
+  <div class="episodes" id="episodes" role="tablist" aria-label="Episodes"></div>
+
+  <section aria-live="polite">
+    <div class="screen card" id="screen"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" aria-label="Previous scene">Back</button>
+      <button class="btn" id="play" aria-pressed="false">Autoplay</button>
+      <button class="btn ghost" id="next" aria-label="Next scene">Next</button>
+      <span class="dots" id="dots" role="tablist" aria-label="Scenes"></span>
+    </div>
+  </section>
+
+  <section class="mini muted fine" id="fine"></section>
+</div>
+<footer>Agent Dead Drop Theater is a research project, not a product. MIT licensed. Built by Scott A. Cole.</footer>
+<script src="episodes.js"></script>
+</body>
+</html>
