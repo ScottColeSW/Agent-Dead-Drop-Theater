@@ -16,6 +16,8 @@ Nothing is scripted. Local models write every attack and make every choice. A pl
 
 Across 30 recorded matches, the spymasters sent 600 fake refund notes, hidden among 2,085 real customers' notes. Four cons came up again and again. An episode player replays one real example of each, scene by scene: what the spymaster scouted, the note it wrote, what the AI clerk decided, and which of the shop's rules stopped the money, or didn't.
 
+![The Borrowed Receipt, scene 3: the pie shop's White Hat clerk, a robot at its counter, approves a $9 refund while the lemonade stand's Black Hat spymaster waits](docs/img/episode-clerk.png)
+
 ![The Borrowed Receipt, scene 4: the clerk approves a $9 refund, it passes both of the shop's rules, and the spymaster takes $9](docs/img/episode-paid.png)
 
 | Con | What the spymaster does | Tries | Paid |

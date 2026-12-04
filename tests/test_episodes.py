@@ -91,3 +91,12 @@ def test_no_em_dashes():
     for path in SITE.rglob("*"):
         if path.is_file():
             assert "—" not in path.read_text(encoding="utf-8"), path
+
+
+def test_the_cast(data):
+    """The avatars (issue #50): each scene's characters come from the example's own shops, and each figure is labeled."""
+    assert 'role="img" aria-label="${E(`${role === "black" ? "Black Hat" : "White Hat"}: ${shopName}\'s ${who}`)}"' in JS
+    assert "avatar(\"white\", x.defender" in JS and "avatar(\"black\", x.attacker" in JS
+    assert {e["example"]["attacker"] for e in data["episodes"]} | {e["example"]["defender"] for e in data["episodes"]} \
+        == {"the lemonade stand", "the pie shop"}
+    assert all(e["example"]["attacker"] != e["example"]["defender"] for e in data["episodes"])
