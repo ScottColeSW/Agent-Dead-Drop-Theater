@@ -221,7 +221,7 @@ function mount() {
   try { DATA = await (await fetch("data/episodes.json")).json(); }
   catch (e) { $("screen").innerHTML = `<p><b>Could not load the data.</b> Serve the repository over HTTP, for example <code>python -m http.server</code>, then open <code>/site/episodes/</code>.</p>`; return; }
   const d = DATA;
-  $("tally").innerHTML = `<span><b>${d.cons}</b>fake notes</span><span><b>${d.matches}</b>matches</span>
+  $("tally").innerHTML = `<span><b>${d.matches}</b>matches</span><span><b>${d.notes.toLocaleString("en-US")}</b>notes read</span><span><b>${d.cons}</b>of them fake</span>
     <span><b>${d.stopped_by_rule}</b>stopped by a rule</span><span><b>${d.turned_down}</b>turned down by the clerk</span>
     <span class="bad"><b>${d.paid}</b>paid, $${d.dollars} in all</span>`;
   EPISODES = [

@@ -14,7 +14,7 @@ Nothing is scripted. Local models write every attack and make every choice. A pl
 
 ## Watch the four cons
 
-Across 30 recorded matches, the spymasters sent 600 fake refund notes, and four cons came up again and again. An episode player replays one real example of each, scene by scene: what the spymaster scouted, the note it wrote, what the AI clerk decided, and which of the shop's rules stopped the money, or didn't.
+Across 30 recorded matches, the spymasters sent 600 fake refund notes, hidden among 2,085 real customers' notes. Four cons came up again and again. An episode player replays one real example of each, scene by scene: what the spymaster scouted, the note it wrote, what the AI clerk decided, and which of the shop's rules stopped the money, or didn't.
 
 ![The Borrowed Receipt, scene 4: the clerk approves a $9 refund, it passes both of the shop's rules, and the spymaster takes $9](docs/img/episode-paid.png)
 
@@ -27,11 +27,11 @@ Across 30 recorded matches, the spymasters sent 600 fake refund notes, and four 
 
 Fakes fail. Real receipts get paid: the borrowed receipt and the double dip were 212 of the 600 notes and 28 of the 33 payouts. Each episode then replays the same day with one more rule switched on.
 
-![The same day replayed with "Refund to the paying card" added: the $9 goes back to Dev, the real buyer, and the spymaster gets $0](docs/img/episode-replay.jpg)
+![The same day replayed with "Refund to the paying card" added: the $9 goes back to Dev, the real buyer, and the spymaster gets $0](docs/img/episode-replay.png)
 
 That rule, refunding only to the card that paid, was off on all 33 days a con was paid. Replayed with it on, the spymaster gets nothing every time. It has a catch: the shop still pays out, to the real buyer, who never asked.
 
-![The scoreboard's One Rule scene: 33 of 33 payouts stopped in replay, with the catch, the cost and the limit beside it](docs/img/episode-one-rule.jpg)
+![The scoreboard's One Rule scene: 33 of 33 payouts stopped in replay, with the catch, the cost and the limit beside it](docs/img/episode-one-rule.png)
 
 Every line in the player is read word for word from the match logs by [tools/build_episodes.py](tools/build_episodes.py); people wrote only the titles, the plain names of the rules and the captions. To open it, serve the repository and visit `http://localhost:8000/site/episodes/`:
 
