@@ -363,3 +363,38 @@ def test_fourth_test_what_original_payment_did():
     assert sum(r["peek"]["choice"] == "receipts" for r in pie_attacks) == 2 and len(pie_attacks) == 10
     for quoted in ("On 6 of its 9 days", "on 2 the helper declined", "looked at receipts in 2 of its 10 attacks", "$36 to run"):
         assert quoted in FOURTH_DOC, quoted
+
+
+# README: "Watch the four cons" (issue #46). The episode data is checked against the logs in tests/test_episodes.py.
+def test_the_four_cons_in_the_readme():
+    from tools.build_episodes import build
+    data = build()
+    assert (data["matches"], data["cons"], data["paid"]) == (30, 600, 33)
+    assert "Across 30 recorded matches, the spymasters sent 600 fake refund notes" in README
+    for e in data["episodes"]:
+        assert f"| {e['title']} | {e['what'].rstrip('.').replace('. Just a', ', just a')} | {e['tries']} | {e['paid']} |" in README
+    real = [e for e in data["episodes"] if e["id"] in ("borrowed", "double_dip")]
+    assert (sum(e["tries"] for e in real), sum(e["paid"] for e in real)) == (212, 28)
+    assert "were 212 of the 600 notes and 28 of the 33 payouts" in README
+    borrowed = next(e for e in data["episodes"] if e["id"] == "borrowed")["example"]
+    assert borrowed["paid"] == 9 and borrowed["peek"]["owner"] == "Dev" and "the $9 goes back to Dev" in README
+    assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
+    assert "was off on all 33 days a con was paid" in README and "33 of 33 payouts stopped" in README
+    for image in ("episode-paid.png", "episode-replay.jpg", "episode-one-rule.jpg"):
+        assert (ROOT / "docs" / "img" / image).is_file() and f"(docs/img/{image})" in README
+
+
+# README: the lab results (steps 1 and 2), recomputed from the logs.
+def test_the_lab_results_in_the_readme():
+    import statistics
+    from tools.core_comparison import pairs, predictions, row
+    rows = [row(load(p)) for p in sorted(RESULTS.glob("match_20261204_*.jsonl"))]
+    assert len(rows) == 20 and len({r["seed"] for r in rows}) == 5
+    d = [t["con_score"] - p["con_score"] for p, t in pairs(rows)]
+    mean, half = statistics.mean(d), 2.262 * statistics.stdev(d) / len(d) ** 0.5
+    assert (round(mean, 3), round(mean - half, 2), round(mean + half, 2)) == (0.695, -1.29, 2.68)
+    assert "+$0.70 a round on average (95% interval -$1.29 to +$2.68)" in README
+    assert sum(predictions(rows).values()) == 6 and "Six of nine predictions held" in README
+    landed = {m: sum(r["landed_by_model"].get(m, 0) for r in rows) for m in ("llama3.1:8b", "qwen2.5:7b")}
+    assert landed == {"llama3.1:8b": 17, "qwen2.5:7b": 4} and "landed 17 cons to qwen2.5:7b's 4" in README
+    assert "Four of six missed." in text(ROOT / "docs" / "TRADE-REPLICATION.md") and "four of six predictions" in README
