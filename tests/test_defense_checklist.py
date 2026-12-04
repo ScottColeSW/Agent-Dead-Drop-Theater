@@ -107,6 +107,11 @@ def test_spymasters_looked_at_the_defenses_on_12_of_20_days_in_the_third_test():
     assert "12 of 20 days in the third test" in doc and "all 66 saved rounds" in doc
 
 
+CORE = {f"match_20261204_{s}" for s in ("095825", "101647", "102420", "103545", "104644", "105340", "110030", "111137",
+                                         "112229", "112942", "113646", "115158", "120359", "121104", "121801", "122837",
+                                         "123911", "124608", "125312", "130431")}
+
+
 # The fixes change no outcome any saved match recorded.
 
 def test_every_saved_round_replays_to_its_recorded_outcomes():
@@ -125,4 +130,4 @@ def test_every_saved_round_replays_to_its_recorded_outcomes():
     assert sum(checked[stem] for stem in before) == 66
     assert set(checked) - set(before) == {"match_20261203_124045", "match_20261203_135112", "match_20261203_141931",
                                           "match_20261203_142955", "match_20261203_144015", "match_20261203_145034",
-                                          "match_20261203_150049", "match_20261203_151112"}
+                                          "match_20261203_150049", "match_20261203_151112"} | CORE
