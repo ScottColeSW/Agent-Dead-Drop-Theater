@@ -21,6 +21,26 @@ A match log (`.jsonl`) is the record: one `match_config` line, one line per roun
 | `match_20261203_145034.jsonl` | Trade replication, seed 5 | Yes | `c9cacb3` | Written at the end of the match |
 | `match_20261203_150049.jsonl` | Trade replication, seed 6 | Yes | `c9cacb3` | Written at the end of the match |
 | `match_20261203_151112.jsonl` | Trade replication, seed 1 again: a rerun of `match_20261203_135112` | Yes, as the rerun; left out of the seed-to-seed spread | `c9cacb3`. No file under `deaddrop/` differs from `f22032e` | Written at the end of the match |
+| `match_20261204_095825.jsonl` | [Core comparison](../docs/CORE-COMPARISON.md), seed 7, plain; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f`, no uncommitted changes, as for the 19 below. Run one after another in one batch | Written at the end of the match |
+| `match_20261204_101647.jsonl` | Core comparison, seed 7, plain; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_102420.jsonl` | Core comparison, seed 7, trade; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_103545.jsonl` | Core comparison, seed 7, trade; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_104644.jsonl` | Core comparison, seed 8, plain; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_105340.jsonl` | Core comparison, seed 8, plain; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_110030.jsonl` | Core comparison, seed 8, trade; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_111137.jsonl` | Core comparison, seed 8, trade; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_112229.jsonl` | Core comparison, seed 9, plain; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_112942.jsonl` | Core comparison, seed 9, plain; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_113646.jsonl` | Core comparison, seed 9, trade; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_115158.jsonl` | Core comparison, seed 9, trade; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_120359.jsonl` | Core comparison, seed 10, plain; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_121104.jsonl` | Core comparison, seed 10, plain; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_121801.jsonl` | Core comparison, seed 10, trade; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_122837.jsonl` | Core comparison, seed 10, trade; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_123911.jsonl` | Core comparison, seed 11, plain; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_124608.jsonl` | Core comparison, seed 11, plain; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_125312.jsonl` | Core comparison, seed 11, trade; stand llama3.1:8b, pie shop qwen2.5:7b | Yes | `7a9c22f` | Written at the end of the match |
+| `match_20261204_130431.jsonl` | Core comparison, seed 11, trade; stand qwen2.5:7b, pie shop llama3.1:8b | Yes | `7a9c22f` | Written at the end of the match |
 
 "Uncommitted changes" in a log's `match_config` is `git status --porcelain` being non-empty, so an untracked file counts.
 
@@ -37,4 +57,4 @@ The first three test documents were written before their matches but committed a
 
 ## Limits
 
-Seed 1 and one match per test, except the trade replication, which adds seeds 2 to 6 and seed 1 again. The same three local models throughout. Each test's figure is a story about one match, not an effect size; the replication is the first measure of the spread from seed to seed.
+Seed 1 and one match per test, except the trade replication (seeds 2 to 6 and seed 1 again) and the core comparison (seeds 7 to 11, four matches each). The same three local models throughout, in both shop orders from the core comparison on. Each test's figure is a story about one match, not an effect size; the replication is the first measure of the spread from seed to seed.

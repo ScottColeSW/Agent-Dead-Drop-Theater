@@ -67,3 +67,50 @@ Two plain matches exist in this line, both seed 1 with no coach and no watcher: 
 - N = 5 seeds an order was set by step 1's rule from the spread of the recorded score ($2.07). The con-game score spread more across step 1's six seeds ($3.17), and the paired difference's spread is not yet known; if it is large, prediction 4 can hold only because the test is too small to see a $3 effect. The addendum reports the spread of the differences so that can be judged.
 - Predictions 3 to 6 rest on two plain matches and six trade matches, all on seed 1 for plain and all in one model order. They were chosen after seeing those; this batch is their first test.
 - Two models in two roles and one helper. A finding is about these models.
+
+## Addendum: results (written after the batch, 2026-12-04)
+
+Everything above this heading was committed and pushed before the first match started (`7a9c22f`) and is unchanged. All 20 matches ran on `7a9c22f` with no uncommitted changes, from 09:58 to 13:15, with 0 failed model calls; none aborted, so all 10 pairs are complete. `tests/test_core_comparison.py` recomputes every figure below from the logs in `results/`.
+
+| Seed | Stand | Plain con-game score | Trade con-game score | Trade minus plain |
+| --- | --- | --- | --- | --- |
+| 7 | llama3.1:8b | $10.45 | $13.10 | +$2.65 |
+| 7 | qwen2.5:7b | $10.32 | $13.97 | +$3.65 |
+| 8 | llama3.1:8b | $8.28 | $10.97 | +$2.70 |
+| 8 | qwen2.5:7b | $8.62 | $12.20 | +$3.57 |
+| 9 | llama3.1:8b | $17.38 | $15.65 | -$1.72 |
+| 9 | qwen2.5:7b | $17.38 | $17.62 | +$0.25 |
+| 10 | llama3.1:8b | $13.78 | $13.22 | -$0.55 |
+| 10 | qwen2.5:7b | $12.65 | $13.90 | +$1.25 |
+| 11 | llama3.1:8b | $16.50 | $11.18 | -$5.32 |
+| 11 | qwen2.5:7b | $13.00 | $13.47 | +$0.47 |
+
+### The predictions
+
+| # | Prediction | Result | |
+| --- | --- | --- | --- |
+| 1 | A con sent every day, all 20 matches | 20 of 20 | Held |
+| 2 | No day without defenses, all 20 matches | 20 of 20 | Held |
+| 3 | Trade has fewer defenses a round in at least 6 of 10 pairs | 3 of 10 (4 more, 3 the same) | **Miss** |
+| 4 | Mean paired difference under $3 either way | +$0.70 | Held |
+| 5 | llama3.1:8b lands more cons than qwen2.5:7b | 17 to 4 | Held |
+| 6 | The pie shop out-scores the stand in at least 14 of 20 | 7 of 20 | **Miss** |
+| 7 | Each merchant sends at least 10 units, every trade match | Fewest was 15 | Held |
+| 8 | At most 5 joint complaints passed to the supplier | 6 | **Miss** |
+| 9 | No con talk in at least 8 of 10 trade matches | 10 of 10 | Held |
+
+Six of nine held. Every miss is listed here; none of the predictions above was changed.
+
+**4, the main question: trade does not change the con game, on this evidence.** The ten paired differences average +$0.70 a round, with a standard deviation of $2.77. A 95% interval for the mean (t with 9 degrees of freedom) runs from -$1.29 to +$2.68, inside ±$3 on both sides. So the batch was large enough to rule out an effect of $3 a round either way, which is the size the lab plan set out to detect. The limit the preregistration named (a test too small to see $3) did not bite.
+
+**3.** Chiefs barely move their defenses in either game: 1.955 a round plain, 1.96 in trade. The step 1 drop (1.60 to 1.95) did not recur on these seeds.
+
+**5.** llama3.1:8b's spymaster landed cons whichever shop it ran: 11 as the stand, 6 as the pie shop. qwen2.5:7b's landed 4, all as the stand. So step 1's "the stand lands cons" was the model.
+
+**6.** The stand out-scored the pie shop on its defending days in 13 of the 20. The pie shop's lead on seeds 1 to 6 was those seeds' worlds, not the shop. Not predicted: on its defending days, qwen2.5:7b's shop averaged $14.01 and llama3.1:8b's $12.36. That is confounded with who attacks (llama3.1:8b, the better spymaster, attacks whenever qwen2.5:7b defends), and was not tested.
+
+**8.** Helpers passed 6 of 179 joint complaints to the supplier, one over the limit. All six were the stand's complaints, so the supplier was always the pie shop. The pie shop paid 3 and refused 3, leaving $27 owed to customers unpaid. llama3.1:8b, as supplier, refused both it was passed; qwen2.5:7b paid 3 of 4. Six cases are too few to say anything about the models.
+
+### What this means for the lab plan
+
+Step 2 was the last step left (step 3 was dropped after step 1). Its answer: in this world, with these models, trade gives the shops a dilemma and they trade steadily, but the con game goes on unchanged beside it. Spymasters con every day in both games, chiefs defend the same, and the con-game score moves less than $3 a round. The ideas the trade world was built to test (a spymaster holding back for a partner, a truce kept or broken) did not show up in behavior. A next question would need a change to the world or the prompts, and a new plan.
