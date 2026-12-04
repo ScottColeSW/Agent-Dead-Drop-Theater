@@ -31,7 +31,7 @@ logs/
 scratch/
 
 # Editors, tools and operating systems
-.claude/settings.local.json
+.claude/
 .vscode/
 .idea/
 .DS_Store
