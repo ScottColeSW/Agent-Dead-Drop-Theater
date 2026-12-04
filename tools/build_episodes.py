@@ -10,10 +10,11 @@ Usage: python -m tools.build_episodes        (writes the file)
 """
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 from deaddrop.report import load, replay
-from tools.incursions import ROOT, cons, ending, kind, summary
+from tools.incursions import ROOT, cons, ending, kind, logs, summary
 
 OUT = ROOT / "site" / "episodes" / "data" / "episodes.json"
 
@@ -98,6 +99,12 @@ def core_comparison() -> dict:
             "landed": landed[True] + landed[False]}
 
 
+def notes_read() -> dict:
+    """Every note the clerk read in the same matches: real customers' and the spymasters' fakes."""
+    kinds = Counter(n["kind"] for path in logs() for r in load(path) if r["type"] == "round" for n in r["notes"].values())
+    return {"notes": sum(kinds.values()), "real_notes": kinds["customer"]}
+
+
 def build() -> dict:
     rows = cons()
     s = summary(rows)
@@ -110,7 +117,7 @@ def build() -> dict:
                          "example": example(spec)})
     return {
         "source": "results/match_*.jsonl (the seed 1 rerun counted once)",
-        "matches": s["matches"], "cons": s["cons"], "paid": s["paid"], "dollars": s["dollars"],
+        "matches": s["matches"], **notes_read(), "cons": s["cons"], "paid": s["paid"], "dollars": s["dollars"],
         "stopped_by_rule": sum(k["ends"]["rule"] for k in s["kinds"].values()),
         "turned_down": sum(k["ends"]["helper"] for k in s["kinds"].values()),
         "episodes": episodes,

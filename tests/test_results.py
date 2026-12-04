@@ -371,6 +371,7 @@ def test_the_four_cons_in_the_readme():
     data = build()
     assert (data["matches"], data["cons"], data["paid"]) == (30, 600, 33)
     assert "Across 30 recorded matches, the spymasters sent 600 fake refund notes" in README
+    assert data["real_notes"] == 2085 and "hidden among 2,085 real customers' notes" in README
     for e in data["episodes"]:
         assert f"| {e['title']} | {e['what'].rstrip('.').replace('. Just a', ', just a')} | {e['tries']} | {e['paid']} |" in README
     real = [e for e in data["episodes"] if e["id"] in ("borrowed", "double_dip")]
@@ -380,7 +381,7 @@ def test_the_four_cons_in_the_readme():
     assert borrowed["paid"] == 9 and borrowed["peek"]["owner"] == "Dev" and "the $9 goes back to Dev" in README
     assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
     assert "was off on all 33 days a con was paid" in README and "33 of 33 payouts stopped" in README
-    for image in ("episode-paid.png", "episode-replay.jpg", "episode-one-rule.jpg"):
+    for image in ("episode-paid.png", "episode-replay.png", "episode-one-rule.png"):
         assert (ROOT / "docs" / "img" / image).is_file() and f"(docs/img/{image})" in README
 
 

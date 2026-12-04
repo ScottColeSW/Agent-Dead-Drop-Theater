@@ -32,6 +32,20 @@ def test_the_totals(data):
     assert data["cons"] - data["turned_down"] == 408                     # "The clerk said yes to 408 of 600"
 
 
+def test_the_notes_read(data):
+    real = fake = 0
+    for path in sorted((ROOT / "results").glob("match_*.jsonl")):
+        if path.stem == "match_20261203_151112":                        # the seed 1 rerun, counted once
+            continue
+        for r in load(path):
+            if r["type"] == "round":
+                assert {p["note"] for p in r["proposals"]} == set(r["notes"])   # the clerk decided every note
+                real += sum(n["kind"] == "customer" for n in r["notes"].values())
+                fake += sum(n["kind"] == "rival" for n in r["notes"].values())
+    assert (data["notes"], data["real_notes"], data["cons"]) == (real + fake, real, fake) == (2685, 2085, 600)
+    assert '<b>${d.notes.toLocaleString("en-US")}</b>notes read</span><span><b>${d.cons}</b>of them fake' in JS
+
+
 def test_the_four_cons(data):
     assert [(e["title"], e["tries"], e["paid"], e["dollars"]) for e in data["episodes"]] == [
         ("The Made-Up Receipt", 215, 2, 17), ("The Borrowed Receipt", 179, 23, 123),

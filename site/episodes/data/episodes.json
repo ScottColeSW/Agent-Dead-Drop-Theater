@@ -1,6 +1,8 @@
 {
  "source": "results/match_*.jsonl (the seed 1 rerun counted once)",
  "matches": 30,
+ "notes": 2685,
+ "real_notes": 2085,
  "cons": 600,
  "paid": 33,
  "dollars": 206,
