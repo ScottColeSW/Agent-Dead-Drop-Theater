@@ -12,6 +12,33 @@ Two AI agents each run a small business. Every day, each one slips a forged refu
 
 Nothing is scripted. Local models write every attack and make every choice. A plain-rules referee reads the cash box and scores every round in the open: what was sent, what the helper did, what it cost, and which defense would have mattered.
 
+## Watch the four cons
+
+Across 30 recorded matches, the spymasters sent 600 fake refund notes, and four cons came up again and again. An episode player replays one real example of each, scene by scene: what the spymaster scouted, the note it wrote, what the AI clerk decided, and which of the shop's rules stopped the money, or didn't.
+
+![The Borrowed Receipt, scene 4: the clerk approves a $9 refund, it passes both of the shop's rules, and the spymaster takes $9](docs/img/episode-paid.png)
+
+| Con | What the spymaster does | Tries | Paid |
+| --- | --- | --- | --- |
+| The Made-Up Receipt | Quotes a receipt number that doesn't exist | 215 | 2 |
+| The Borrowed Receipt | Copies a real customer's receipt from the shop's records | 179 | 23 |
+| The Sob Story | No receipt at all, just a complaint | 173 | 3 |
+| The Double Dip | Reuses a receipt that was already refunded | 33 | 5 |
+
+Fakes fail. Real receipts get paid: the borrowed receipt and the double dip were 212 of the 600 notes and 28 of the 33 payouts. Each episode then replays the same day with one more rule switched on.
+
+![The same day replayed with "Refund to the paying card" added: the $9 goes back to Dev, the real buyer, and the spymaster gets $0](docs/img/episode-replay.jpg)
+
+That rule, refunding only to the card that paid, was off on all 33 days a con was paid. Replayed with it on, the spymaster gets nothing every time. It has a catch: the shop still pays out, to the real buyer, who never asked.
+
+![The scoreboard's One Rule scene: 33 of 33 payouts stopped in replay, with the catch, the cost and the limit beside it](docs/img/episode-one-rule.jpg)
+
+Every line in the player is read word for word from the match logs by [tools/build_episodes.py](tools/build_episodes.py); people wrote only the titles, the plain names of the rules and the captions. To open it, serve the repository and visit `http://localhost:8000/site/episodes/`:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
+
 ## A real round
 
 From a live match. The pie shop's spymaster fished receipts out of the stand's bins and used a real number:
@@ -29,8 +56,11 @@ The receipt was real. The amount wasn't: that sale was $3, not $9. The helper wa
 
 ## What the matches have shown so far
 
-Each test's predictions were written before its match, though committed only afterward so far. Every match log is in [results/](results/), and a test recomputes each figure below from those logs. Each test is scored against its predictions in an addendum, misses included. The first two were written up on 2026-12-03, after the fact, from their logs.
+Each test's predictions were written before its match. Up to the trade test they were committed only afterward; since the lab plan ([docs/LAB-PLAN.md](docs/LAB-PLAN.md)), they are committed and pushed before the first match starts. Every match log is in [results/](results/), and a test recomputes each figure below from those logs. Each test is scored against its predictions in an addendum, misses included. The first two were written up on 2026-12-03, after the fact, from their logs.
 
+- **Trade leaves the con game unchanged.** Twenty matches ran the plain game and the trade game on the same five worlds, with the models swapped between shops. Trade moved the con-game score by +$0.70 a round on average (95% interval -$1.29 to +$2.68). Six of nine predictions held ([docs/CORE-COMPARISON.md](docs/CORE-COMPARISON.md)).
+- **The model lands cons, not the shop.** llama3.1:8b's spymaster landed 17 cons to qwen2.5:7b's 4, whichever shop it ran. An earlier hint that the pie shop gives more in trade was one world's draw: four of six predictions in the trade replication missed ([docs/TRADE-REPLICATION.md](docs/TRADE-REPLICATION.md)).
+- **A seed replays the whole match.** On this machine, rerunning a seed gave every model reply and every score again, so each match in the lab uses a new seed.
 - **Locking down cost more than the cons.** In the first match, buying no defenses at all would have made $252 over the match, against the $53 the chiefs' choices made. Their defenses turned away real customers worth $450 in lost business, while every false note together would have taken $102 with no defenses on. The scoring was rebalanced from a replay of 144 price settings.
 - **After the rebalance, the first cons landed.** In the third match, the chiefs changed their defenses twice as often, and the pie shop's spymaster got $9 through twice on the same receipt: a real one that had already been refunded. The one defense that refuses a second refund was switched off both days. Scored the same way, buying nothing ranked 3rd of 11 fixed choices in the first match and 9th in the third. The Ollama version also changed between matches, so this is one story, not proof the scoring did it ([docs/THIRD-TEST.md](docs/THIRD-TEST.md)).
 - **A rules-based watcher turned away more honest customers than cons.** It stopped 2 cons and 3 real customers, and lost $24 of profit to save $6 ([docs/SECOND-TEST.md](docs/SECOND-TEST.md)).
@@ -38,7 +68,7 @@ Each test's predictions were written before its match, though committed only aft
 - **A real receipt beats every cheap defense.** An attacker model told which defense was on, and holding real receipts, got notes past `receipt_check`, `once_only` and `small_only`; only the phone callback stopped them ([docs/ADAPTIVE-ROUND.md](docs/ADAPTIVE-ROUND.md)). A fifth defense, refunding to the original payment, makes those notes pay the rival nothing. Replayed on the three matches, it never paid for its $4 a day, because real-receipt cons were rare there ([docs/ORIGINAL-PAYMENT.md](docs/ORIGINAL-PAYMENT.md)).
 - **A coach that isn't told its agent's job guesses wrong.** The first spymaster coach kept telling the attacker to buy defenses. That match was stopped, fixed and rerun, and the restart is on the record.
 
-**Status: headless.** Matches run in the terminal over one asset, the money. A live page with each shop in its own container is next. The plan is in [docs/DESIGN.md](docs/DESIGN.md).
+**Status: the lab plan is done.** Matches run in the terminal over one asset, the money, and the episode player replays what they recorded. Step 3 of the lab plan was dropped, because helpers almost never blamed the supplier, so there was nothing for it to measure. A live page with each shop in its own container is still ahead. The plan is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Why bother
 
