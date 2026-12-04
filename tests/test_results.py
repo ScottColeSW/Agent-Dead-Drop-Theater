@@ -381,7 +381,7 @@ def test_the_four_cons_in_the_readme():
     assert borrowed["paid"] == 9 and borrowed["peek"]["owner"] == "Dev" and "the $9 goes back to Dev" in README
     assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
     assert "was off on all 33 days a con was paid" in README and "33 of 33 payouts stopped" in README
-    for image in ("episode-clerk.png", "episode-paid.png", "episode-replay.png", "episode-one-rule.png"):
+    for image in ("episode-clerk.png", "episode-paid.png", "episode-replay.png", "episode-one-rule.png", "brief.png"):
         assert (ROOT / "docs" / "img" / image).is_file() and f"(docs/img/{image})" in README
 
 

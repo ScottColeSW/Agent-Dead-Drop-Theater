@@ -132,10 +132,37 @@ code { font-family: var(--font-mono); background: var(--soft); padding: 1px 6px;
 .big-num { font: 800 3rem var(--font-mono); color: var(--green-ink); line-height: 1; font-variant-numeric: tabular-nums; }
 
 .fine { margin-top: 26px; max-width: 900px; }
+
+/* the executive brief (brief.html): one page, plain sections, printable */
+.brief { max-width: 980px; }
+.brief main { display: grid; gap: 16px; margin-top: 18px; }
+.brief h2 { font-family: var(--font-heading); font-size: 1.3rem; margin: 0 0 10px; letter-spacing: -.01em; }
+.brief h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 2px; }
+.brief p { margin: 0 0 10px; } .brief .headline { margin: 14px 0 0; }
+.cast-key { display: grid; grid-template-columns: 150px 1fr 150px 1fr; gap: 14px 18px; align-items: start; }
+.cast-key .actor { width: 150px; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.stat { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.stat b { display: block; font: 800 1.9rem var(--font-mono); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.stat.warn b { color: var(--amber-ink); } .stat.ok b { color: var(--green-ink); } .stat.bad b { color: var(--red-ink); }
+.one-rule { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; } .one-rule > div:last-child { flex: 1; min-width: 260px; }
+.card-grid.two { grid-template-columns: 1fr 1fr; }
+.cell.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+.cell ul { margin: 4px 0 0; padding-left: 18px; } .cell li { margin-bottom: 4px; }
+.questions { margin: 0; padding-left: 22px; font-size: 16px; } .questions li { margin-bottom: 6px; }
+.brief-link { font-weight: 700; }
+@media (max-width: 860px) {
+  .cast-key { grid-template-columns: 120px 1fr; } .cast-key .actor { width: 120px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  body { background: #fff; color: #000; } .card { box-shadow: none; break-inside: avoid; }
+}
 footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 10px 0 30px; }
 
 @media (max-width: 760px) {
-  .bubbles, .card-grid { grid-template-columns: 1fr; }
+  .bubbles, .card-grid, .card-grid.two { grid-template-columns: 1fr; }
   .row2 { grid-template-columns: 1fr; }
   .screen { padding: 14px; }
   .actor { width: 130px; } .stage.small .actor { width: 96px; }

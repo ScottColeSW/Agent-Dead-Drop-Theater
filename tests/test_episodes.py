@@ -12,6 +12,8 @@ from tools.incursions import cons, kind, summary
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" / "episodes"
 JS = (SITE / "episodes.js").read_text(encoding="utf-8")
+CAST = (SITE / "cast.js").read_text(encoding="utf-8")
+BRIEF = (SITE / "brief.js").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -95,8 +97,37 @@ def test_no_em_dashes():
 
 def test_the_cast(data):
     """The avatars (issue #50): each scene's characters come from the example's own shops, and each figure is labeled."""
-    assert 'role="img" aria-label="${E(`${role === "black" ? "Black Hat" : "White Hat"}: ${shopName}\'s ${who}`)}"' in JS
+    assert 'role="img" aria-label="${E(`${role === "black" ? "Black Hat" : "White Hat"}: ${shopName}\'s ${who}`)}"' in CAST
     assert "avatar(\"white\", x.defender" in JS and "avatar(\"black\", x.attacker" in JS
     assert {e["example"]["attacker"] for e in data["episodes"]} | {e["example"]["defender"] for e in data["episodes"]} \
         == {"the lemonade stand", "the pie shop"}
     assert all(e["example"]["attacker"] != e["example"]["defender"] for e in data["episodes"])
+
+
+def test_both_pages_load_the_cast_first():
+    for page, script in (("index.html", "episodes.js"), ("brief.html", "brief.js")):
+        html = (SITE / page).read_text(encoding="utf-8")
+        assert html.index('<script src="cast.js">') < html.index(f'<script src="{script}">'), page
+    assert "const E = " in CAST and "const E = " not in JS + BRIEF        # defined once: a second const would not load
+    assert 'href="brief.html"' in (SITE / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_brief(data):
+    """The executive brief (issue #52): its figures come from the same data, and its plain claims hold."""
+    ep = {e["id"]: e for e in data["episodes"]}
+    approved = data["cons"] - data["turned_down"]
+    assert approved == 408 and round(100 * approved / data["cons"]) == 68 and 0.6 < approved / data["cons"] < 0.72
+    assert "It approved about two in three fakes." in BRIEF and "${pc(approved, d.cons)}%" in BRIEF
+    assert ep["borrowed"]["paid"] + ep["double_dip"]["paid"] == 28                  # "28 of the 33 ... a real sale"
+    assert (ep["made_up"]["paid"] + ep["no_receipt"]["paid"], ep["made_up"]["tries"] + ep["no_receipt"]["tries"]) == (5, 388)
+    assert data["one_rule"]["rule_was_off"] == data["one_rule"]["payouts"]          # "came on days ... switched off"
+    assert "All ${o.payouts} payouts came on days a shop had this rule switched off." in BRIEF
+    # "Small open AI models (4 to 8 billion parameters) on one PC": every counted match used the same three.
+    from tools.incursions import logs
+    names = {load(p)[0]["models"][k]["name"] for p in logs() for k in ("lemonade", "pie", "helper")}
+    assert names == {"gemma3:4b", "qwen2.5:7b", "llama3.1:8b"} and "(4 to 8 billion parameters)" in BRIEF
+    # "For 25 of the 30 matches, the predictions were published before the matches ran": lab steps 1 and 2.
+    prereg = [p.stem for p in logs() if p.stem >= "match_20261203_141931"]
+    assert len(prereg) == 25 and data["matches"] == 30
+    assert "For 25 of the ${d.matches} matches, the predictions were published before the matches ran" in BRIEF
+    assert "In the same matches, one model landed <b>${c.llama_landed} of the ${c.landed}</b>" in BRIEF

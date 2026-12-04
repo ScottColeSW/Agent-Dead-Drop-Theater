@@ -35,6 +35,10 @@ That rule, refunding only to the card that paid, was off on all 33 days a con wa
 
 ![The scoreboard's One Rule scene: 33 of 33 payouts stopped in replay, with the catch, the cost and the limit beside it](docs/img/episode-one-rule.png)
 
+For senior readers there is a two-minute version beside the player, the executive brief (`/site/episodes/brief.html`): the cast in business terms, the finding, the one control and its cost, how far to trust it, and questions to take to a team.
+
+![The executive brief: the clerk and spymaster robots explained in business terms, then the finding, that the AI agent approved 408 of 600 fake requests and the rules behind it did the stopping](docs/img/brief.png)
+
 Every line in the player is read word for word from the match logs by [tools/build_episodes.py](tools/build_episodes.py); people wrote only the titles, the plain names of the rules and the captions. To open it, serve the repository and visit `http://localhost:8000/site/episodes/`:
 
 ```powershell
