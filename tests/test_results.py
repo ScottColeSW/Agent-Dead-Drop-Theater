@@ -422,3 +422,7 @@ def test_the_front_page():
         assert (ROOT / link).exists(), link
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", README):
         assert (ROOT / "docs" / link).exists(), link
+    base = "https://scottcolesw.github.io/Agent-Dead-Drop_Theater/"       # GitHub Pages, serving the repository root
+    pages = re.findall(re.escape(base) + r"([^)]*)\)", FRONT)
+    assert pages == ["site/episodes/brief.html", "site/episodes/"]
+    assert all((ROOT / p / "index.html" if p.endswith("/") else ROOT / p).is_file() for p in pages)

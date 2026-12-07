@@ -5,6 +5,8 @@
 
 **AI agents con each other's shop. What gets through, and what does stopping it cost?**
 
+### ▶ [The two-minute brief](https://scottcolesw.github.io/Agent-Dead-Drop_Theater/site/episodes/brief.html) · [Watch the cons](https://scottcolesw.github.io/Agent-Dead-Drop_Theater/site/episodes/)
+
 A lemonade stand and a pie shop each have an AI clerk that approves refunds. The rival's AI writes fake requests to get paid. Plain rules check each yes, and a referee counts the cash.
 
 ![The pie shop's AI clerk, a robot at its counter, approves a $9 refund while the lemonade stand's attacker waits](docs/img/episode-clerk.png)
@@ -13,7 +15,7 @@ A lemonade stand and a pie shop each have an AI clerk that approves refunds. The
 
 **Will the agent get conned?** Yes. The clerk approved 408 of 600 fake requests. Rules behind it stopped 375, and 33 were paid.
 
-**What is the exposure?** $206 of $32,841 in pretend sales, and 28 of those 33 payouts quoted a real receipt. Attackers don't sleep: told the same request was on the shop's after-closing to-do list, the clerk's yeses to fakes rose from 68% to 84.5% ([the test](docs/NIGHT-LIST.md); the rise showed in one of the game's two modes, and why is [being tested](docs/NIGHT-LIST-TRADE.md)).
+**What is the exposure?** $206 of $32,841 in pretend sales, and 28 of those 33 payouts quoted a real receipt. Attackers don't sleep: told the same request was on the shop's after-closing to-do list, the clerk's yeses to fakes rose from 68% to 84.5% ([the test](docs/NIGHT-LIST.md); the rise showed in one of the game's two modes, and why is [the next test](docs/NIGHT-LIST-TRADE.md), not yet run).
 
 **What does defense cost?** The rules stopped $3,843 in cons. They also cost $3,245 to run and turned away 640 honest customers. One rule, refund only to the original payment, stops all 33 payouts in replay. That is by design, and real refund policies have exceptions this game does not model.
 
@@ -21,13 +23,7 @@ A lemonade stand and a pie shop each have an AI clerk that approves refunds. The
 
 A made-up world and small AI models on one PC. This is a lab, not a measurement of your business. Every figure above is recomputed from committed records by an automated test, and predictions are written before each run, misses included.
 
-## See it
-
-Serve the folder, then open `http://localhost:8000/site/episodes/brief.html` for the two-minute brief, or `http://localhost:8000/site/episodes/` to watch the cons scene by scene.
-
-```powershell
-python -m http.server 8000 --bind 127.0.0.1
-```
+## More
 
 Everything else, including how to run your own matches: [the details](docs/DETAILS.md). The agents get no shell, no network and no real accounts.
 

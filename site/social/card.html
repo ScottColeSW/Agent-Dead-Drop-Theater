@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview card</title>
+<!-- The repository's social preview image, 1280x640. The robots are the pages' own (../episodes/cast.js).
+     To remake docs/img/social-card.png, screenshot this page at 1280x640 with a headless browser. -->
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; background: #0f172a; color: #f1f5f9;
+               font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+  .card { display: grid; grid-template-columns: 290px 1fr 290px; gap: 40px; align-items: center; height: 640px; padding: 0 60px; box-sizing: border-box; }
+  .actor { margin: 0; text-align: center; font-size: 19px; color: #94a3b8; }
+  .actor svg { width: 290px; height: 290px; }
+  .actor .wall { fill: #475569; }
+  .actor b { display: block; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; margin-top: 10px; }
+  .actor.white b { color: #6ee7b7; }
+  .actor.black b { color: #fda4af; }
+  .words { text-align: center; }
+  .kick { color: #7dd3fc; font-size: 18px; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { font-size: 50px; line-height: 1.15; margin: 22px 0; }
+  p { font-size: 26px; line-height: 1.4; color: #cbd5e1; margin: 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="clerk"></div>
+  <div class="words">
+    <div class="kick">Agent Dead Drop Theater</div>
+    <h1>AI agents con each other's shop clerk.</h1>
+    <p>What gets through, and what does stopping it cost?</p>
+  </div>
+  <div id="spy"></div>
+</div>
+<script src="../episodes/cast.js"></script>
+<script>
+  document.getElementById("clerk").innerHTML = avatar("white", "the Pie Shop");
+  document.getElementById("spy").innerHTML = avatar("black", "the Lemonade Stand");
+</script>
+</body>
+</html>
