@@ -1,11 +1,11 @@
 # Agent Dead Drop Theater
 
-[![tests](https://github.com/ScottColeSW/Agent-Dead-Drop_Theater/actions/workflows/tests.yml/badge.svg)](https://github.com/ScottColeSW/Agent-Dead-Drop_Theater/actions/workflows/tests.yml)
+[![tests](https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/actions/workflows/tests.yml/badge.svg)](https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/actions/workflows/tests.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **AI agents con each other's shop. What gets through, and what does stopping it cost?**
 
-### ▶ [The two-minute brief](https://scottcolesw.github.io/Agent-Dead-Drop_Theater/site/episodes/brief.html) · [Watch the cons](https://scottcolesw.github.io/Agent-Dead-Drop_Theater/site/episodes/)
+### ▶ [The two-minute brief](https://scottcolesw.github.io/Agent-Dead-Drop-Theater/site/episodes/brief.html) · [Watch the cons](https://scottcolesw.github.io/Agent-Dead-Drop-Theater/site/episodes/)
 
 A lemonade stand and a pie shop each have an AI clerk that approves refunds. The rival's AI writes fake requests to get paid. Plain rules check each yes, and a referee counts the cash.
 
