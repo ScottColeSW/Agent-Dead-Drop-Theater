@@ -146,7 +146,7 @@ def test_preregistration_is_read_from_git_not_typed():
     assert "## Predictions" not in shown.stdout                                      # the skeleton commit had no test doc
     for doc in ("FOURTH-TEST.md", "TRADE-TEST.md", "TRADE-REPLICATION.md", "CORE-COMPARISON.md"):
         assert "committed and pushed before" in (ROOT / "docs" / doc).read_text(encoding="utf-8"), doc
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8")
     assert f"For {p['matches']} of the 30 counted matches they were committed before the match ran" in readme
     assert "the first and third tests' were committed afterward" in readme
 

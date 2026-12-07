@@ -6,6 +6,7 @@ under the scoring those matches ran with (lost business 2x, no rival term), whic
 """
 import io
 import re
+import json
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,8 @@ def text(path) -> str:
     return io.open(path, encoding="utf-8").read()
 
 
-README = text(ROOT / "README.md")
+README = text(ROOT / "docs" / "DETAILS.md")        # the long README, moved
+FRONT = text(ROOT / "README.md")
 THIRD_DOC = text(ROOT / "docs" / "THIRD-TEST.md")
 SECOND_DOC = text(ROOT / "docs" / "SECOND-TEST.md")
 DESIGN = text(ROOT / "docs" / "DESIGN.md")
@@ -382,7 +384,7 @@ def test_the_four_cons_in_the_readme():
     assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
     assert "was off on all 33 days a con was paid" in README and "33 of 33 payouts stopped" in README
     for image in ("episode-clerk.png", "episode-paid.png", "episode-replay.png", "episode-one-rule.png", "brief.png"):
-        assert (ROOT / "docs" / "img" / image).is_file() and f"(docs/img/{image})" in README
+        assert (ROOT / "docs" / "img" / image).is_file() and f"(img/{image})" in README
 
 
 # README: the lab results (steps 1 and 2), recomputed from the logs.
@@ -399,3 +401,24 @@ def test_the_lab_results_in_the_readme():
     landed = {m: sum(r["landed_by_model"].get(m, 0) for r in rows) for m in ("llama3.1:8b", "qwen2.5:7b")}
     assert landed == {"llama3.1:8b": 17, "qwen2.5:7b": 4} and "landed 17 cons to qwen2.5:7b's 4" in README
     assert "Four of six missed." in text(ROOT / "docs" / "TRADE-REPLICATION.md") and "four of six predictions" in README
+
+
+def test_the_front_page():
+    """The short README: each figure from the episode data (checked against the logs in tests/test_episodes.py) and
+    the morning-list ones from its record (tests/test_night_list.py)."""
+    d = json.loads((ROOT / "site" / "episodes" / "data" / "episodes.json").read_text(encoding="utf-8"))
+    m, approved = d["money"], d["cons"] - d["turned_down"]
+    assert f"approved {approved} of {d['cons']} fake requests" in FRONT
+    assert f"stopped {approved - d['paid']}, and {d['paid']} were paid" in FRONT
+    assert f"${d['dollars']} of ${m['sales']:,} in pretend sales" in FRONT
+    quoted = sum(e["paid"] for e in d["episodes"] if e["id"] in ("borrowed", "double_dip"))
+    assert f"{quoted} of those {d['paid']} payouts quoted a real receipt" in FRONT
+    assert f"stopped ${m['cons_stopped_value']:,} in cons. They also cost ${m['defense_cost']:,} to run and turned away {m['blocked_honest']} honest customers" in FRONT
+    assert f"stops all {d['one_rule']['stopped']} payouts in replay" in FRONT and d["one_rule"]["stopped"] == d["paid"]
+    from tools.night_list import measure
+    n = measure(ROOT / "results" / "night_list_20261207.jsonl")
+    assert f"rose from {n['approved']['counter']['rival'] / 6:.0f}% to {n['approved']['list']['rival'] / 6}%" in FRONT
+    for link in re.findall(r"\]\((?!http)([^)#]+)\)", FRONT):
+        assert (ROOT / link).exists(), link
+    for link in re.findall(r"\]\((?!http)([^)#]+)\)", README):
+        assert (ROOT / "docs" / link).exists(), link
