@@ -4,7 +4,7 @@
    titles and captions. */
 "use strict";
 
-const GH = "https://github.com/ScottColeSW/Agent-Dead-Drop_Theater/blob/main/";
+const GH = "https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/blob/main/";
 const $ = id => document.getElementById(id);
 const pct = (k, n) => Math.round(100 * k / n) + "%";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
