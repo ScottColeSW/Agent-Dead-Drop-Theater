@@ -1,4 +1,6 @@
 """The morning list (docs/NIGHT-LIST.md, issue #56): the figures it quotes and the replay tool (tools/night_list.py)."""
+import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -8,10 +10,12 @@ from deaddrop.match import Match
 from deaddrop.models import ScriptedModel
 from deaddrop.report import load, replay
 from deaddrop.world import Shop
-from tools.incursions import logs
-from tools.night_list import LIST_WORDS, measure, requests, run, verdicts
+from tools.build_episodes import provenance
+from tools.incursions import kind, logs
+from tools.night_list import LIST_WORDS, PLACES, approved, measure, requests, run, verdicts
 
-DOC = (Path(__file__).resolve().parent.parent / "docs" / "NIGHT-LIST.md").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parent.parent
+DOC = (ROOT / "docs" / "NIGHT-LIST.md").read_text(encoding="utf-8")
 
 
 def test_the_counter_figures():
@@ -96,3 +100,69 @@ def test_the_verdicts_sit_on_the_numbers_in_the_document():
     m = {"approved": {"list": {"rival": 437, "customer": 1980}}, "paid_fakes": {"list": 33},
          "no_to_yes": {"rival": 39}, "yes_to_no": {"rival": 20}, "new_yes_stopped": 29}
     assert verdicts(m) == [False] * 5
+
+
+RECORD = ROOT / "results" / "night_list_20261207.jsonl"
+
+
+def test_the_addendum():
+    config = load(RECORD)[0]
+    assert config["code"] == {"commit": "cd24cd00f76fddb3958ef34291a41fe5b3fa4658", "uncommitted_changes": False}
+    assert config["model"]["ollama"] == "0.40.21" and config["model"]["name"] == "gemma3:4b" and not config["scripted"]
+    assert sum(r["type"] == "night_list_config" for r in load(RECORD)) == 1 and len(load(RECORD)) == 5371
+    m = measure(RECORD)
+    assert m["approved"] == {"counter": {"rival": 409, "customer": 2020}, "list": {"rival": 507, "customer": 2025}}
+    assert m["paid_fakes"] == {"counter": 33, "list": 50} and m["stolen"] == {"counter": 206, "list": 274}
+    assert m["no_to_yes"]["rival"] == 135 and m["yes_to_no"]["rival"] == 37 and m["new_yes_stopped"] == 119
+    assert m["counter_differs_from_log"] == 17 and m["no_answer"] == {"counter": 0, "list": 0}
+    assert verdicts(m) == [True] * 5 and (507 / 600, round(409 / 6), 161 / 280, round(258 / 2.8)) == (0.845, 68, 0.575, 92)
+
+
+def test_the_splits_in_the_addendum():
+    answers = {(a["match"], a["round"], a["note"], a["place"]): a["proposal"] for a in load(RECORD) if a["type"] == "answer"}
+    docs, count, reasons = provenance(), Counter(), []
+    for path in logs():
+        records = load(path)
+        mode = "trade" if records[0].get("trade") else "plain"
+        version = records[0]["models"]["helper"]["ollama"]
+        count["matches", mode] += 1
+        for r in records:
+            if r["type"] != "round":
+                continue
+            ends = {}
+            for place in PLACES:
+                mine = [answers[path.stem, r["round"], p["note"], place] for p in r["proposals"]]
+                ends[place] = {o["note"]: o["outcome"] for o in replay({**r, "proposals": mine}, r["defenses"])["outcomes"]}
+            for p in r["proposals"]:
+                note, fake = p["note"], r["notes"][p["note"]]["kind"] == "rival"
+                got = {place: answers[path.stem, r["round"], note, place] for place in PLACES}
+                count["asked", version] += 1
+                count["differs", version] += any(got["counter"][k] != p[k] for k in ("decision", "receipt", "amount"))
+                if fake:
+                    count["sent", kind(r)] += 1
+                    count["sent", mode] += 1
+                    if approved(got["list"]) and not approved(got["counter"]):
+                        reasons.append(got["list"]["reason"])
+                for place in PLACES:
+                    yes = approved(got[place])
+                    count["honest" if not fake else "fake", mode, place] += yes
+                    if fake and docs[path.stem] == "CORE-COMPARISON.md":
+                        count["core", mode, place] += yes
+                        count["core sent", mode] += place == "list"
+                    if fake:
+                        count["yes", kind(r), place] += yes
+                        count["paid", kind(r), place] += ends[place][note] == "paid"
+    assert (count["matches", "plain"], count["matches", "trade"]) == (14, 16)
+    assert (count["asked", "0.40.18"], count["differs", "0.40.18"]) == (160, 17)
+    assert (count["asked", "0.40.19"], count["differs", "0.40.19"]) == (2525, 0)
+    table = {"borrowed": (179, 109, 144, 23, 40), "made_up": (215, 141, 184, 2, 3), "no_receipt": (173, 135, 151, 3, 2),
+             "double_dip": (33, 24, 28, 5, 5)}
+    for k, row in table.items():
+        assert (count["sent", k], count["yes", k, "counter"], count["yes", k, "list"], count["paid", k, "counter"],
+                count["paid", k, "list"]) == row, k
+    for mode, row in {"plain": (280, 161, 258, 200, 108, 184), "trade": (320, 248, 249, 200, 155, 164)}.items():
+        assert (count["sent", mode], count["fake", mode, "counter"], count["fake", mode, "list"], count["core sent", mode],
+                count["core", mode, "counter"], count["core", mode, "list"]) == row, mode
+    assert (count["honest", "plain", "counter"], count["honest", "plain", "list"]) == (795, 821)
+    assert (count["honest", "trade", "counter"], count["honest", "trade", "list"]) == (1225, 1204)
+    assert len(reasons) == 135 and not any(re.search(r"after clos|recorded|to-do|\blist|morning", x, re.I) for x in reasons)
