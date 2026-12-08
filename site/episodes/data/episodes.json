@@ -216,7 +216,8 @@
  "one_rule": {
   "payouts": 33,
   "rule_was_off": 33,
-  "stopped": 33
+  "stopped": 33,
+  "still_paid": 126
  },
  "money": {
   "days": 600,

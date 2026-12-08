@@ -21,7 +21,7 @@ Fakes fail. Real receipts get paid: the borrowed receipt and the double dip were
 
 ![The same day replayed with "Refund to original payment" added: the $9 goes back to Ines, the real buyer, and the spymaster gets $0](img/episode-replay.png)
 
-That rule, refunding only to the original payment, was off on all 33 days a con was paid. Replayed with it on, the spymaster gets nothing every time, by design: in this game no note can send the money anywhere else. Real refund policies have exceptions, like a closed card, and the game does not model them yet. It has a catch: the shop still pays out, to the real buyer, who never asked.
+That rule, refunding only to the original payment, was off on all 33 days a con was paid. Replayed with it on, the spymaster gets nothing every time, by design: in this game no note can send the money anywhere else. Real refund policies have exceptions, like a closed card, and the game does not model them yet. It has a catch: the shop still pays out, to the real buyer, who never asked. On those 33 days, $126 of the $206 still left the till.
 
 ![The scoreboard's One Rule scene: 33 of 33 payouts stopped in replay, with the catch, the cost and the limit beside it](img/episode-one-rule.png)
 
