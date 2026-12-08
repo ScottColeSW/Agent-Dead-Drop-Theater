@@ -84,13 +84,17 @@ def example(spec: dict) -> dict:
 
 
 def payouts_replayed(rows) -> dict:
-    """Every paid con, replayed with refund-to-the-paying-card added."""
-    stopped, off = 0, 0
+    """Every paid con, replayed with refund-to-the-paying-card added. "still_paid" is the money that leaves the till
+    anyway, back to the receipt's customer, who never asked."""
+    stopped, off, still_paid = 0, 0, 0
     for row in (x for x in rows if x["end"] == "paid"):
         _, r = _round(row["match"], row["round"])
         off += "original_payment" not in r["defenses"]
-        stopped += _rival(replay(r, r["defenses"] + ["original_payment"]))["outcome"] in ("returned", "blocked")
-    return {"payouts": sum(x["end"] == "paid" for x in rows), "rule_was_off": off, "stopped": stopped}
+        end = _rival(replay(r, r["defenses"] + ["original_payment"]))
+        stopped += end["outcome"] in ("returned", "blocked")
+        still_paid += end["paid"] if end["outcome"] == "returned" else 0
+    return {"payouts": sum(x["end"] == "paid" for x in rows), "rule_was_off": off, "stopped": stopped,
+            "still_paid": still_paid}
 
 
 def provenance() -> dict:

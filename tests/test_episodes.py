@@ -85,7 +85,9 @@ def test_the_captions_that_state_facts(data):
 
 
 def test_one_rule_and_what_did_not_change_it(data):
-    assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
+    assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33, "still_paid": 126}
+    assert "${usd(o.still_paid)} of the ${usd(d.dollars)} still left the till" in JS
+    assert "${usd(o.still_paid)} of the ${usd(d.dollars)} still left the till" in BRIEF
     assert data["core"] == {"matches": 20, "landed_with_trade": 11, "landed_without": 10, "top_model": "llama3.1:8b",
                             "top_landed": 17, "landed": 21}
 

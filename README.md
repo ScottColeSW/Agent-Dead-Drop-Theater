@@ -17,7 +17,7 @@ A lemonade stand and a pie shop each have an AI clerk that approves refunds. The
 
 **What is the exposure?** $206 of $32,841 in pretend sales, and 28 of those 33 payouts quoted a real receipt. Attackers don't sleep: told the same request was on the shop's after-closing to-do list, the clerk's yeses to fakes rose from 68% to 84.5% ([the test](docs/NIGHT-LIST.md); the rise showed in one of the game's two modes, and why is [the next test](docs/NIGHT-LIST-TRADE.md), not yet run).
 
-**What does defense cost?** The rules stopped $3,843 in cons. They also cost $3,245 to run and turned away 640 honest customers. One rule, refund only to the original payment, stops all 33 payouts in replay. That is by design, and real refund policies have exceptions this game does not model.
+**What does defense cost?** The rules stopped $3,843 in cons. They also cost $3,245 to run and turned away 640 honest customers. One rule, refund only to the original payment, stops all 33 payouts in replay. The attacker gets nothing, but $126 of the $206 still leaves the till, to customers who never asked. That is by design, and real refund policies have exceptions this game does not model.
 
 ## How far to trust it
 

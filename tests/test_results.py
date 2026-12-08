@@ -381,7 +381,8 @@ def test_the_four_cons_in_the_readme():
     assert "were 212 of the 600 notes and 28 of the 33 payouts" in README
     borrowed = next(e for e in data["episodes"] if e["id"] == "borrowed")["example"]
     assert borrowed["paid"] == 9 and borrowed["peek"]["owner"] == "Ines" and "the $9 goes back to Ines" in README
-    assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33}
+    assert data["one_rule"] == {"payouts": 33, "rule_was_off": 33, "stopped": 33, "still_paid": 126}
+    assert "On those 33 days, $126 of the $206 still left the till." in README
     assert "was off on all 33 days a con was paid" in README and "33 of 33 payouts stopped" in README
     for image in ("episode-clerk.png", "episode-paid.png", "episode-replay.png", "episode-one-rule.png", "brief.png"):
         assert (ROOT / "docs" / "img" / image).is_file() and f"(img/{image})" in README
@@ -415,6 +416,7 @@ def test_the_front_page():
     assert f"{quoted} of those {d['paid']} payouts quoted a real receipt" in FRONT
     assert f"stopped ${m['cons_stopped_value']:,} in cons. They also cost ${m['defense_cost']:,} to run and turned away {m['blocked_honest']} honest customers" in FRONT
     assert f"stops all {d['one_rule']['stopped']} payouts in replay" in FRONT and d["one_rule"]["stopped"] == d["paid"]
+    assert f"${d['one_rule']['still_paid']} of the ${d['dollars']} still leaves the till" in FRONT
     from tools.night_list import measure
     n = measure(ROOT / "results" / "night_list_20261207.jsonl")
     assert f"rose from {n['approved']['counter']['rival'] / 6:.0f}% to {n['approved']['list']['rival'] / 6}%" in FRONT

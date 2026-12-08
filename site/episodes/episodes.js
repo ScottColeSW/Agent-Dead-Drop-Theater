@@ -185,7 +185,7 @@ function scoreScenes() {
           <p class="muted" style="margin:0">All ${o.payouts} payouts came on days this rule was off. Replayed with it on, the spymaster gets nothing, every time. That is built into the rule: in this game, no note can send the money anywhere else.</p></div>
       </div>
       <div class="card-grid">
-        <div class="cell cav"><h4>The catch</h4>The shop still pays, to the real buyer, who never asked.</div>
+        <div class="cell cav"><h4>The catch</h4>The shop still pays. ${usd(o.still_paid)} of the ${usd(d.dollars)} still left the till, to real buyers who never asked.</div>
         <div class="cell cav"><h4>The cost</h4>An honest customer who quotes the wrong receipt gets nothing.</div>
         <div class="cell cav"><h4>The limit</h4>Real refund policies have exceptions, like a closed card or store credit. This game has none, and that is where to look next.</div>
       </div>`}),
