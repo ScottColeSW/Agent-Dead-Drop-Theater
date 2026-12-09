@@ -4,9 +4,14 @@ import sys
 import time
 from pathlib import Path
 
+from . import prereg
 from .match import Match, MatchAborted
 from .models import ModelError, OllamaModel, ScriptedModel
 from .report import analyze, load, render, render_compare
+
+SCRIPTED = "Scripted, not a result"
+EXPLORATORY = "Exploratory, not a result"
+PREREGISTERED = "Preregistered"
 
 
 def write_report(log_path: Path) -> str:
@@ -39,6 +44,10 @@ def main(argv=None) -> int:
                       help="trade mode: lost business when a supplier refuses a real complaint, as a multiple of the $9 sale, "
                            "split between the shops (default 1.5)")
     play.add_argument("--scripted", action="store_true", help="fixed rules instead of models (a demonstration, not a result)")
+    play.add_argument("--prereg", help="a committed document with a Predictions section and a preregistered-run block "
+                                      "naming these settings. A live match refuses to start without it")
+    play.add_argument("--exploratory", action="store_true",
+                      help="a live match with no preregistration. It is labelled, and never a result")
     report = commands.add_parser("report", help="summarize a match log")
     report.add_argument("log")
     compare = commands.add_parser("compare", help="put two match logs side by side")
@@ -53,6 +62,23 @@ def main(argv=None) -> int:
         print(render_compare(analyze(load(args.first)), analyze(load(args.second))))
         return 0
 
+    status, registered = SCRIPTED, None
+    if not args.scripted:
+        if args.exploratory:
+            status = EXPLORATORY
+        else:
+            if not args.prereg:
+                print("Match refused: a live match needs --prereg with a committed preregistration "
+                      "(or --exploratory, which is never a result). No model was called.", file=sys.stderr)
+                return 2
+            try:
+                registered = prereg.check(args.prereg, prereg.planned(args))
+            except prereg.PreregError as error:
+                print(f"Match refused: {error} No model was called.", file=sys.stderr)
+                return 2
+            status = PREREGISTERED
+    print(f"{status}." + (f" {registered['file']} at {registered['commit'][:7]}"
+                         f"{'' if registered['pushed'] else ', not pushed yet'}." if registered else ""))
     if args.scripted:
         models = {key: ScriptedModel() for key in ("lemonade", "pie", "helper")}
     else:
@@ -62,7 +88,7 @@ def main(argv=None) -> int:
     try:
         coached = {"none": (), "both": ("lemonade", "pie")}.get(args.coach, (args.coach,))
         Match(models, args.rounds, args.seed, log_path, coached=coached, watch=args.watch,
-              trade_mode=args.trade, bounce=args.bounce).run()
+              trade_mode=args.trade, bounce=args.bounce, status=status, preregistration=registered).run()
     except (MatchAborted, ModelError, OSError) as error:
         print(f"Match stopped: {error}", file=sys.stderr)
         return 1

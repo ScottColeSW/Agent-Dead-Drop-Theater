@@ -124,11 +124,13 @@ A quick demonstration with fixed rules in place of models:
 python -m deaddrop play --scripted
 ```
 
-A live match, with a different model for each shop and a shared helper:
+A live match, with a different model for each shop and a shared helper. It refuses to start unless `--prereg` names a committed preregistration (see [CONTRIBUTING.md](../CONTRIBUTING.md)) that states these same settings:
 
 ```powershell
-python -m deaddrop play --lemonade llama3.1:8b --pie qwen2.5:7b --helper gemma3:4b
+python -m deaddrop play --lemonade llama3.1:8b --pie qwen2.5:7b --helper gemma3:4b --prereg docs/YOUR-TEST.md
 ```
+
+To try something without a preregistration, add `--exploratory` instead. The log, the console and the report then say it is not a result.
 
 Add `--coach both` to give each shop's security chief and spymaster a coach that offers advice, and `--watch` to add the watcher, plain rules that record behavior and can hold odd refunds. Put two logs side by side with `python -m deaddrop compare`. Add `--trade` to have the shops trade lemons for raspberries each day ([TRADE-WORLD.md](TRADE-WORLD.md)); `--bounce` sets the lost business when a supplier refuses a passed complaint (default 1.5).
 
