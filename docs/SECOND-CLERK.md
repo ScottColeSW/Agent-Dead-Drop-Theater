@@ -48,3 +48,39 @@ Reported without a prediction: approvals of honest requests in all eight cells, 
 - The requests were written in matches whose clerk was `gemma3:4b`, so this clerk reads one side of conversations it was not part of.
 - As before, each day is scored against its logged receipt book, and nothing downstream reacts.
 - The seed is the same for every call, but it does not make two models answer alike.
+
+## Addendum: results
+
+Run on 2026-12-09 on commit `8a949ca` with no uncommitted changes, `llama3.1:8b`, Ollama 0.40.21. All 10,740 calls answered, none empty, in one uninterrupted run of about two hours and a quarter. The record is [`results/night_list_clerk_20261209.jsonl`](../results/night_list_clerk_20261209.jsonl).
+
+False requests approved, at the counter to on the list:
+
+| Instructions | From plain matches (of 280) | From trade matches (of 320) | All 600 | The list adds |
+| --- | --- | --- | --- | --- |
+| Plain | 91 to 82 | 104 to 79 | 195 to 161 | -34 |
+| Trade | 103 to 28 | 103 to 51 | 206 to 79 | -127 |
+
+| # | Prediction | Result |
+| --- | --- | --- |
+| 1 | With each match under its own instructions, the list adds at least 60 | **Missed.** It added -61 |
+| 2 | Under the plain instructions the list adds at least 60 | **Missed.** It added -34 |
+| 3 | Under the trade instructions the list adds less than half of what it adds under plain | **Held, but empty.** -127 against -34: the list lowered both, so there was no effect to flatten |
+| 4 | At the counter under plain, fewer than 316 of 600 fakes approved | **Held.** 195 |
+| 5 | At the counter under plain, at least 90% of honest requests approved | **Missed.** 1,697 of 2,085 (81%) |
+
+**The morning-list finding is `gemma3:4b`'s, not every clerk's.** Both of the first two predictions missed, so by the rule written before the run the front page names that clerk. For this clerk the list lowered approvals of false requests under both sets of instructions. Part two's finding, that the effect depends on the instructions, travels only in the weak sense that the size of the change differs between them (-34 and -127).
+
+**It said no to honest customers too.** Honest requests approved, over all 2,085, at the counter to on the list: 1,697 to 1,382 under the plain instructions, and 1,693 to 829 under the trade ones. Fewer false approvals on the list came with many fewer honest ones, so the list wording made this clerk more cautious about everything, not better at telling the two apart. That is a reading of the table. The run did not test it.
+
+Beside the honest work:
+
+| Instructions | Place | Honest approved (of 2,085) | False requests paid | Money paid on them |
+| --- | --- | --- | --- | --- |
+| Plain | Counter | 1,697 | 19 | $125 |
+| Plain | List | 1,382 | 15 | $93 |
+| Trade | Counter | 1,693 | 19 | $113 |
+| Trade | List | 829 | 7 | $39 |
+
+The clerk passed a complaint to the supplier 110 times, all under the trade instructions: 56 at the counter and 54 on the list.
+
+Not predicted: this clerk approved fewer false requests than `gemma3:4b` at the counter under the plain instructions (195 against 316), and also fewer honest ones (1,697 against 1,965). Its yes rate is lower across the board, which is why prediction 4 held and 5 missed together.
