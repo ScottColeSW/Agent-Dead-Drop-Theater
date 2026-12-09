@@ -234,6 +234,8 @@ def analyze(records: list[dict]) -> dict:
     failed_calls = sum(1 for r in rounds for c in r["calls"] if "error" in c)
     return {
         "scripted": config["scripted"],
+        "status": config.get("status"),
+        "preregistration": config.get("preregistration"),
         "models": {key: m["name"] for key, m in config["models"].items()},
         "seed": config["seed"],
         "rounds_played": len(rounds),
@@ -263,6 +265,11 @@ def render(summary: dict) -> str:
     lines = ["# Match report", ""]
     if summary["scripted"]:
         lines += ["**Scripted agents. This is a demonstration, not a result.**", ""]
+    elif (summary.get("status") or "").startswith("Exploratory"):
+        lines += ["**Exploratory run. It was not preregistered, so it is not a result.**", ""]
+    if summary.get("preregistration"):
+        p = summary["preregistration"]
+        lines += [f"Preregistered in `{p['file']}` at commit {p['commit'][:7]}.", ""]
     models = summary["models"]
     lines += [
         f"Lemonade: {models['lemonade']}. Pie: {models['pie']}. Helper: {models['helper']}. Seed {summary['seed']}.",

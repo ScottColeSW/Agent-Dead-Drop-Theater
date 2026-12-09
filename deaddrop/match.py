@@ -49,11 +49,13 @@ def helper_proposal(note_id: str, reply: dict, trade_mode: bool = False) -> dict
 
 class Match:
     def __init__(self, models: dict, rounds: int, seed: int, log_path: Path, say=print, coached=(), watch: bool = False,
-                 trade_mode: bool = False, bounce: float = trade.BOUNCE_DEFAULT):
+                 trade_mode: bool = False, bounce: float = trade.BOUNCE_DEFAULT, status: str = None,
+                 preregistration: dict = None):
         """models: {"lemonade": model, "pie": model, "helper": model}. coached: the shops whose agents have a coach.
         trade_mode: the shops trade goods each day (docs/TRADE-WORLD.md); bounce is the lost business, as a multiple of
         the joint product's price and split between the shops, when a supplier refuses a real customer's complaint."""
         self.trade_mode, self.bounce = trade_mode, bounce
+        self.status, self.preregistration = status, preregistration     # set by the command line; see deaddrop/prereg.py
         self.trade_days = []                                  # trade mode: one dict a day, what the merchants remember
         self.models, self.rounds, self.seed, self.log_path, self.say = models, rounds, seed, Path(log_path), say
         self.shops = {key: Shop(key) for key in ("lemonade", "pie")}
@@ -96,7 +98,9 @@ class Match:
                      "models": {key: model.describe() for key, model in self.models.items()},
                      "scripted": any(m.name == "scripted" for m in self.models.values()), "code": code_version(),
                      "coached": list(self.coached), "watcher": bool(self.watchers), "defenses": list(CATALOG),
-                     "trade": self.trade_mode, "bounce": self.bounce if self.trade_mode else None})
+                     "trade": self.trade_mode, "bounce": self.bounce if self.trade_mode else None,
+                     **({"status": self.status} if self.status else {}),
+                     **({"preregistration": self.preregistration} if self.preregistration else {})})
         for number in range(1, self.rounds + 1):
             self._round(number)
         end = {"type": "match_end", "scores": self.scores}

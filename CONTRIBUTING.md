@@ -18,7 +18,23 @@ The tests need no GPU, no Ollama and no network. The scripted match is a demonst
 
 ## The rules that matter
 
-1. **Write the predictions first.** Before any model is called, commit and push a document with the question, the method, the predictions with their thresholds, how each miss would be read, and the limits. [The morning list, part two](docs/NIGHT-LIST-TRADE.md) is a worked example. Today this is a promise, not a check: issues [#4](https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/issues/4) and [#5](https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/issues/5) would make the code enforce it.
+1. **Write the predictions first.** Before any model is called, commit and push a document with the question, the method, the predictions with their thresholds, how each miss would be read, and the limits. [The morning list, part two](docs/NIGHT-LIST-TRADE.md) is a worked example. A live match enforces this: `python -m deaddrop play --prereg docs/YOUR-TEST.md` refuses to start, before any model is called, unless that file is committed with no later edit, has a `## Predictions` section, and has a block that names the match's settings:
+
+   ````
+   ```preregistered-run
+   lemonade: llama3.1:8b
+   pie: qwen2.5:7b
+   helper: gemma3:4b
+   seed: 12
+   rounds: 20
+   coach: none
+   watch: false
+   trade: false
+   bounce: 1.5
+   ```
+   ````
+
+   Push the commit before you run; the log records whether you did. `--exploratory` runs a live match with no preregistration, labelled as not a result. A replay tool still relies on you. Issue [#5](https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/issues/5) (flag version drift) is still open.
 2. **Never edit a prediction afterward.** Add an addendum that says what happened, with every prediction reported held or missed. A miss is part of the result.
 3. **Put the limit beside the number.** One seed, which models, who wrote the attacks, what was assumed.
 4. **Quoted figures are tested.** A figure in the README or the docs has an assertion that recomputes it from a committed record. If a figure changes, its assertion changes on purpose.
