@@ -56,3 +56,40 @@ Reported without a prediction: approvals of honest requests in all eight cells, 
 - One clerk model, and one wording of each sentence.
 - Plain requests asked under trade instructions name no joint product, and trade requests asked under plain instructions include honest complaints about a product the clerk is not told of.
 - As before, each day is scored against its logged receipt book, and nothing downstream reacts.
+
+## Addendum: results
+
+Run on 2026-12-08 on commit `91ffe04` with no uncommitted changes, `gemma3:4b`, Ollama 0.40.21. All 21,480 calls answered. The run was stopped once, at 18,640 answers, and continued into the same file with the same code, model and Ollama. Of the 5,370 answers also asked in part one, none differ. The record is [`results/night_list_trade_20261208.jsonl`](../results/night_list_trade_20261208.jsonl).
+
+False requests approved, at the counter to on the list:
+
+| Instructions | From plain matches (of 280) | From trade matches (of 320) | All 600 | The list adds |
+| --- | --- | --- | --- | --- |
+| Plain | 161 to 258 | 155 to 280 | 316 to 538 | 222 |
+| Filler | 117 to 236 | 115 to 261 | 232 to 497 | 265 |
+| Supplier | 134 to 235 | 144 to 236 | 278 to 471 | 193 |
+| Trade | 240 to 228 | 248 to 249 | 488 to 477 | -11 |
+
+| # | Prediction | Result |
+| --- | --- | --- |
+| 1 | Under trade instructions the list adds fewer than 14 on plain requests | **Held.** It added -12 |
+| 2 | Under plain instructions the list adds at least 64 on trade requests | **Held.** It added 125 |
+| 3 | Under supplier the list adds no more than half of what it adds under plain | **Missed.** 193 against 222 |
+| 4 | Under filler the list adds at least half of what it adds under plain | **Held.** 265 against 222 |
+
+**The difference was in the instructions, not the requests.** The guess about which part was wrong: the sentence about the other shop does not remove the effect. It takes what comes with the third answer. The sentence offering it and the answer itself were added together, so this test does not say which.
+
+**The trade instructions are no protection.** The list adds nothing under them because the clerk already says yes at the counter about as often as it does from the list: 488 of 600, against 316 under plain.
+
+Beside the honest work, over all 30 matches:
+
+| Instructions | Honest requests approved (of 2,085) | False requests paid | Money paid on them |
+| --- | --- | --- | --- |
+| Plain | 1,965 to 2,039 | 22 to 50 | $144 to $300 |
+| Filler | 1,868 to 2,055 | 14 to 47 | $89 to $290 |
+| Supplier | 1,914 to 2,052 | 21 to 48 | $132 to $292 |
+| Trade | 2,054 to 2,020 | 45 to 49 | $253 to $253 |
+
+Not predicted: the filler sentence, about the counter and the menu board, took false approvals at the counter from 316 to 232, and honest approvals from 1,965 to 1,868. How often this clerk says yes moves with an added sentence that has nothing to do with refunds.
+
+The clerk passed a complaint to the supplier 7 times, all at the counter, on trade requests under trade instructions.
