@@ -1,11 +1,14 @@
 """The second clerk (docs/SECOND-CLERK.md, issue #68): its sizes, the figures it starts from, and the replay tool."""
+import re
 from collections import Counter
 from pathlib import Path
+
+import pytest
 
 from deaddrop.models import ScriptedModel
 from tools.incursions import logs
 from tools.night_list import PLACES, requests
-from tools.night_list_clerk import (CLERK, GEMMA_FAKES_AT_COUNTER, HONEST_FLOOR, SHARE_OF_600, VARIANTS, honest_at_counter,
+from tools.night_list_clerk import (CLERK, WrongModel, GEMMA_FAKES_AT_COUNTER, HONEST_FLOOR, SHARE_OF_600, VARIANTS, honest_at_counter,
                                     measure, own_gain, run, verdicts)
 from tools import night_list_trade
 
@@ -96,3 +99,33 @@ def test_the_record_and_the_figures_the_addendum_quotes():
     assert paid == {("plain", "counter"): (19, 125), ("plain", "list"): (15, 93), ("trade", "counter"): (19, 113), ("trade", "list"): (7, 39)}
     blamed = {(v, p): sum(n["blamed", v, o, p] for o in ("plain", "trade")) for v in VARIANTS for p in PLACES}
     assert {k: x for k, x in blamed.items() if x} == {("trade", "counter"): 56, ("trade", "list"): 54} and "110 times" in DOC
+
+
+class Named(Recording):
+    def __init__(self, name):
+        super().__init__()
+        self.name = name
+
+
+def test_a_file_another_model_started_is_refused_and_the_same_model_continues_it(tmp_path):
+    paths = [logs()[0]]
+    run(Named("a:1b"), tmp_path / "a.jsonl", paths=paths, say=lambda *_: None)
+    before = (tmp_path / "a.jsonl").read_text(encoding="utf-8")
+    with pytest.raises(WrongModel, match="a:1b, not b:2b"):
+        run(Named("b:2b"), tmp_path / "a.jsonl", paths=paths, say=lambda *_: None)
+    assert (tmp_path / "a.jsonl").read_text(encoding="utf-8") == before            # nothing was written or asked
+    again = Named("a:1b")
+    run(again, tmp_path / "a.jsonl", paths=paths, say=lambda *_: None)
+    assert again.calls == []
+
+
+BIGGER = (ROOT / "docs" / "BIGGER-CLERK.md").read_text(encoding="utf-8")
+
+
+def test_the_bigger_clerk_document_asks_the_same_five_predictions_of_another_model():
+    """Its predictions are the second clerk's, so the clerks can be set side by side."""
+    def predictions(doc):
+        return re.findall(r"^\d\. .+$", doc.split("## Predictions")[1].split("How to read")[0], re.M)
+    assert len(predictions(BIGGER)) == 5 and predictions(BIGGER) == predictions(DOC)
+    assert "`mistral-nemo:12b`" in BIGGER and "10,740 calls" in BIGGER and "e7e06d107c6c" in BIGGER
+    assert "--model mistral-nemo:12b --out logs/night_list_nemo.jsonl" in BIGGER
