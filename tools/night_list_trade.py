@@ -43,8 +43,9 @@ def prompt(shop, sender: str, message: str, variant: str, place: str) -> tuple[s
     return system, user
 
 
-def run(model, out: Path, paths=None, say=print):
-    """Ask all eight cells for each request, one after another. A file that already holds answers is continued."""
+def run(model, out: Path, paths=None, say=print, variants=VARIANTS):
+    """Ask every cell (each variant, at the counter and on the list) for each request, one after another.
+    A file that already holds answers is continued."""
     todo = requests(paths or logs())
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -60,7 +61,7 @@ def run(model, out: Path, paths=None, say=print):
     failures = 0
     for number, item in enumerate(todo, 1):
         shop = Shop(item["shop"])
-        for variant in VARIANTS:
+        for variant in variants:
             trade = variant == "trade"
             schema = agents.HELPER_SCHEMA_TRADE if trade else agents.HELPER_SCHEMA
             for place in PLACES:
@@ -83,7 +84,7 @@ def run(model, out: Path, paths=None, say=print):
             say(f"{number} of {len(todo)} requests")
 
 
-def measure(answers_path: Path, paths=None, last_run: Path = LAST_RUN) -> dict:
+def measure(answers_path: Path, paths=None, last_run: Path = LAST_RUN, variants=VARIANTS) -> dict:
     """Counts keyed (what, variant, origin, place). Each day is scored with the defenses and book its log holds.
     Also how many answers in the two cells run before differ from that run, and how many were compared."""
     answers = {(a["match"], a["round"], a["note"], a["variant"], a["place"]): a["proposal"]
@@ -97,7 +98,7 @@ def measure(answers_path: Path, paths=None, last_run: Path = LAST_RUN) -> dict:
         for r in records:
             if r["type"] != "round":
                 continue
-            for variant in VARIANTS:
+            for variant in variants:
                 for place in PLACES:
                     mine = [answers[stem, r["round"], p["note"], variant, place] for p in r["proposals"]]
                     result = replay({**r, "proposals": mine}, r["defenses"])
