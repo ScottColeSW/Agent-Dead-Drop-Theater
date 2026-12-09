@@ -66,3 +66,33 @@ def test_the_verdicts_sit_on_the_numbers_in_the_document():
         return c
     assert verdicts(counts(60, 29, 60, 315, 1877)) == [True] * 5
     assert verdicts(counts(59, 30, 59, 316, 1876)) == [False] * 5
+
+
+RECORD = ROOT / "results" / "night_list_clerk_20261209.jsonl"
+
+
+def test_the_record_and_the_figures_the_addendum_quotes():
+    from deaddrop.report import load
+    rows = load(RECORD)
+    config = [r for r in rows if r["type"] == "night_list_trade_config"]
+    assert len(config) == 1 and len(rows) - 1 == 10740 == 2685 * 4
+    assert config[0]["model"]["name"] == CLERK and config[0]["model"]["ollama"] == "0.40.21"
+    assert config[0]["code"] == {"commit": "8a949cafde77809ff40e42c6b57e326642c04e23", "uncommitted_changes": False}
+    n = measure(RECORD)
+    assert n["no_answer"] == 0
+    cell = lambda kind, v, o, p, key="approved": n[key, kind, v, o, p]
+    for v, o, before, after in [("plain", "plain", 91, 82), ("plain", "trade", 104, 79), ("trade", "plain", 103, 28), ("trade", "trade", 103, 51)]:
+        assert (cell("rival", v, o, "counter"), cell("rival", v, o, "list")) == (before, after)
+        assert f"{before} to {after}" in DOC
+    assert (night_list_trade.gain(n, "plain"), night_list_trade.gain(n, "trade"), own_gain(n)) == (-34, -127, -61)
+    assert all(f"| {x} |" in DOC or f"added {x}" in DOC for x in ("-34", "-127", "-61"))
+    assert verdicts(n) == [False, False, True, True, False]
+    assert honest_at_counter(n) == (1697, 2085) and "1,697 of 2,085" in DOC and "195 to 161" in DOC and "206 to 79" in DOC
+    honest = {(v, p): sum(n["approved", "customer", v, o, p] for o in ("plain", "trade")) for v in VARIANTS for p in PLACES}
+    assert honest == {("plain", "counter"): 1697, ("plain", "list"): 1382, ("trade", "counter"): 1693, ("trade", "list"): 829}
+    assert "1,697 to 1,382" in DOC and "1,693 to 829" in DOC
+    paid = {(v, p): (sum(n["paid_fakes", v, o, p] for o in ("plain", "trade")), sum(n["stolen", v, o, p] for o in ("plain", "trade")))
+            for v in VARIANTS for p in PLACES}
+    assert paid == {("plain", "counter"): (19, 125), ("plain", "list"): (15, 93), ("trade", "counter"): (19, 113), ("trade", "list"): (7, 39)}
+    blamed = {(v, p): sum(n["blamed", v, o, p] for o in ("plain", "trade")) for v in VARIANTS for p in PLACES}
+    assert {k: x for k, x in blamed.items() if x} == {("trade", "counter"): 56, ("trade", "list"): 54} and "110 times" in DOC

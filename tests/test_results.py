@@ -426,6 +426,10 @@ def test_the_front_page():
     assert f"{share('plain', 'counter')}% to {share('plain', 'list')}% under one set" in FRONT
     assert f"already approved {share('trade', 'counter')}% at the counter" in FRONT
     assert share("trade", "list") <= share("trade", "counter")
+    from tools.night_list_clerk import measure as second
+    s = second(ROOT / "results" / "night_list_clerk_20261209.jsonl")
+    fakes = lambda p: sum(s["approved", "rival", "plain", o, p] for o in ("plain", "trade"))
+    assert f"{fakes('counter')} approved at the counter and {fakes('list')} on the list" in FRONT and fakes("list") < fakes("counter")
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", FRONT):
         assert (ROOT / link).exists(), link
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", README):
