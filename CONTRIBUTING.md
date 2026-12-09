@@ -34,7 +34,7 @@ The tests need no GPU, no Ollama and no network. The scripted match is a demonst
    ```
    ````
 
-   Push the commit before you run; the log records whether you did. `--exploratory` runs a live match with no preregistration, labelled as not a result. A replay tool still relies on you. Issue [#5](https://github.com/ScottColeSW/Agent-Dead-Drop-Theater/issues/5) (flag version drift) is still open.
+   Push the commit before you run; the log records whether you did. `--exploratory` runs a live match with no preregistration, labelled as not a result. The block may also state the software you expect, as `ollama: 0.40.21` and `digests: gemma3:4b=c30276f7dffe` (model=prefix pairs, separated by commas). If the run differs, its report says so, and `compare` says so when two matches ran on different Ollama versions or different builds of a model. A replay tool still relies on you.
 2. **Never edit a prediction afterward.** Add an addendum that says what happened, with every prediction reported held or missed. A miss is part of the result.
 3. **Put the limit beside the number.** One seed, which models, who wrote the attacks, what was assumed.
 4. **Quoted figures are tested.** A figure in the README or the docs has an assertion that recomputes it from a committed record. If a figure changes, its assertion changes on purpose.

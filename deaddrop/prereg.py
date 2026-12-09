@@ -41,6 +41,18 @@ def settings(text: str) -> dict:
     return {key.strip(): value.strip() for key, value in pairs}
 
 
+def expectations(stated: dict) -> dict:
+    """The software the preregistration says the match will run on, if it says: an `ollama` version, and `digests`
+    as `model=prefix` pairs separated by commas. The report flags a run that differs (deaddrop/drift.py)."""
+    out = {}
+    if stated.get("ollama"):
+        out["ollama"] = stated["ollama"]
+    pairs = [p.split("=", 1) for p in stated.get("digests", "").split(",") if "=" in p]
+    if pairs:
+        out["digests"] = {model.strip(): prefix.strip() for model, prefix in pairs}
+    return out
+
+
 def _git(root: Path, *args) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", timeout=30)
@@ -77,4 +89,5 @@ def check(path, plan: dict, root: Path = None) -> dict:
         raise PreregError(f"{relative} does not name the settings of this match: {'; '.join(problems)}.")
     commit = _git(root, "log", "-1", "--format=%H", "--", relative).stdout.strip()
     pushed = bool(_git(root, "branch", "-r", "--contains", commit).stdout.strip())
-    return {"file": relative, "commit": commit, "pushed": pushed}
+    wanted = expectations(stated)
+    return {"file": relative, "commit": commit, "pushed": pushed, **({"expected": wanted} if wanted else {})}

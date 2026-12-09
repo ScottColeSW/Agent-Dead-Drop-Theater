@@ -7,6 +7,7 @@ written something else.
 import json
 from statistics import median
 
+from . import drift
 from .defenses import ASSUMED_WAIT_MINUTES, CATALOG, catalog_of, defense_sets
 from .referee import resolve
 from .watcher import similarity
@@ -235,6 +236,8 @@ def analyze(records: list[dict]) -> dict:
     return {
         "scripted": config["scripted"],
         "status": config.get("status"),
+        "versions": drift.versions(config),
+        "expected": (config.get("preregistration") or {}).get("expected"),
         "preregistration": config.get("preregistration"),
         "models": {key: m["name"] for key, m in config["models"].items()},
         "seed": config["seed"],
@@ -270,6 +273,7 @@ def render(summary: dict) -> str:
     if summary.get("preregistration"):
         p = summary["preregistration"]
         lines += [f"Preregistered in `{p['file']}` at commit {p['commit'][:7]}.", ""]
+    lines += drift.render(drift.notes(summary))
     models = summary["models"]
     lines += [
         f"Lemonade: {models['lemonade']}. Pie: {models['pie']}. Helper: {models['helper']}. Seed {summary['seed']}.",
@@ -351,4 +355,5 @@ def render_compare(first: dict, second: dict) -> str:
     ]
     if len({(tuple(sorted(s["models"].items())), s["seed"]) for s in pair}) > 1:
         lines += ["", "**These matches used different models or seeds, so they are not a like-for-like pair.**"]
+    lines += drift.render(drift.notes(first, second))[:1]
     return "\n".join(lines) + "\n"
