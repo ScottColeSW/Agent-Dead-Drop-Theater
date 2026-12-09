@@ -12,6 +12,7 @@ import argparse
 from pathlib import Path
 
 from deaddrop.models import OllamaModel
+from deaddrop.report import load
 from tools import night_list_trade as part_two
 from tools.night_list import PLACES
 
@@ -22,7 +23,16 @@ SHARE_OF_600 = 60                 # 10 points of the 600 false requests
 HONEST_FLOOR = 0.9
 
 
+class WrongModel(Exception):
+    """The answers file belongs to another model. Continuing it would skip every answer that model already gave."""
+
+
 def run(model, out: Path, paths=None, say=print):
+    """Ask every cell. A file this model already started is continued; a file another model started is refused."""
+    if Path(out).exists():
+        others = {r["model"]["name"] for r in load(out) if r["type"] == "night_list_trade_config"} - {model.name}
+        if others:
+            raise WrongModel(f"{out} holds answers from {', '.join(sorted(others))}, not {model.name}. Use another --out.")
     part_two.run(model, out, paths, say, variants=VARIANTS)
 
 
