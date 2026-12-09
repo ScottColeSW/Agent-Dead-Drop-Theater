@@ -16,7 +16,7 @@ NUM_CTX = 4096            # one context size for every call, so Ollama does not 
 NUM_PREDICT = 500
 TIMEOUT_S = 180
 GPU_PAUSE_C = 72
-GPU_RESUME_C = 68
+GPU_RESUME_C = 50
 GPU_MAX_WAIT_S = 300
 
 
