@@ -420,6 +420,12 @@ def test_the_front_page():
     from tools.night_list import measure
     n = measure(ROOT / "results" / "night_list_20261207.jsonl")
     assert f"rose from {n['approved']['counter']['rival'] / 6:.0f}% to {n['approved']['list']['rival'] / 6}%" in FRONT
+    from tools.night_list_trade import measure as crossed
+    c = crossed(ROOT / "results" / "night_list_trade_20261208.jsonl")
+    share = lambda v, p: round(sum(c["approved", "rival", v, o, p] for o in ("plain", "trade")) / 6)
+    assert f"{share('plain', 'counter')}% to {share('plain', 'list')}% under one set" in FRONT
+    assert f"already approved {share('trade', 'counter')}% at the counter" in FRONT
+    assert share("trade", "list") <= share("trade", "counter")
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", FRONT):
         assert (ROOT / link).exists(), link
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", README):
