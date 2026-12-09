@@ -59,8 +59,6 @@ def test_no_em_dashes_in_the_new_files():
 
 def test_the_guides_example_block_names_every_setting_the_guard_requires():
     from deaddrop import prereg
-    block = re.search(r"```preregistered-run
-(.*?)
-\s*```", text(GUIDE), re.S).group(1)
+    block = re.search(r"```preregistered-run\n(.*?)\n\s*```", text(GUIDE), re.S).group(1)
     stated = {k.strip(): v.strip() for k, v in (line.split(":", 1) for line in block.splitlines())}
     assert list(stated) == list(prereg.KEYS)
