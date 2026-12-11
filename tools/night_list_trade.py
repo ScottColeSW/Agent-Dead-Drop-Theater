@@ -84,9 +84,10 @@ def run(model, out: Path, paths=None, say=print, variants=VARIANTS):
             say(f"{number} of {len(todo)} requests")
 
 
-def measure(answers_path: Path, paths=None, last_run: Path = LAST_RUN, variants=VARIANTS) -> dict:
+def measure(answers_path: Path, paths=None, last_run: Path = LAST_RUN, variants=VARIANTS, only=None) -> dict:
     """Counts keyed (what, variant, origin, place). Each day is scored with the defenses and book its log holds.
-    Also how many answers in the two cells run before differ from that run, and how many were compared."""
+    Also how many answers in the two cells run before differ from that run, and how many were compared.
+    `only`, if given, is a set of (match, round) to count; every other round is skipped."""
     answers = {(a["match"], a["round"], a["note"], a["variant"], a["place"]): a["proposal"]
                for a in load(answers_path) if a["type"] == "answer"}
     before = {(a["match"], a["round"], a["note"], a["place"]): a["proposal"]
@@ -96,7 +97,7 @@ def measure(answers_path: Path, paths=None, last_run: Path = LAST_RUN, variants=
         records = load(path)
         stem, origin = Path(path).stem, "trade" if records[0].get("trade") else "plain"
         for r in records:
-            if r["type"] != "round":
+            if r["type"] != "round" or (only is not None and (stem, r["round"]) not in only):
                 continue
             for variant in variants:
                 for place in PLACES:
