@@ -430,6 +430,8 @@ def test_the_front_page():
     s = second(ROOT / "results" / "night_list_clerk_20261209.jsonl")
     fakes = lambda p: sum(s["approved", "rival", "plain", o, p] for o in ("plain", "trade"))
     assert f"{fakes('counter')} approved at the counter and {fakes('list')} on the list" in FRONT and fakes("list") < fakes("counter")
+    s = second(ROOT / "results" / "night_list_nemo_20261210.jsonl")
+    assert f"barely moved: {fakes('counter')} and {fakes('list')}" in FRONT
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", FRONT):
         assert (ROOT / link).exists(), link
     for link in re.findall(r"\]\((?!http)([^)#]+)\)", README):
