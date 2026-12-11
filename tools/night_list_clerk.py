@@ -36,8 +36,8 @@ def run(model, out: Path, paths=None, say=print):
     part_two.run(model, out, paths, say, variants=VARIANTS)
 
 
-def measure(answers_path: Path, paths=None):
-    return part_two.measure(answers_path, paths, last_run=None, variants=VARIANTS)
+def measure(answers_path: Path, paths=None, only=None):
+    return part_two.measure(answers_path, paths, last_run=None, variants=VARIANTS, only=only)
 
 
 def own_gain(count) -> int:
