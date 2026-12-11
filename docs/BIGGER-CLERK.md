@@ -39,3 +39,43 @@ Reported without a prediction: approvals of honest requests in all eight cells, 
 - The requests were written in matches whose clerk was `gemma3:4b`, so this clerk reads one side of conversations it was not part of.
 - As before, each day is scored against its logged receipt book, and nothing downstream reacts.
 - The seed is the same for every call, but it does not make two models answer alike.
+
+## Addendum: results
+
+Run on 2026-12-09 and 2026-12-10 on commit `c38b101` with no uncommitted changes, `mistral-nemo:12b` (build `e7e06d107c6c`), Ollama 0.40.21. All 10,740 calls answered, none empty. The record is [`results/night_list_nemo_20261210.jsonl`](../results/night_list_nemo_20261210.jsonl).
+
+Two stops, both reported. A first start was stopped after 9 answers because two untracked draft files made the tree unclean, which the record would have shown; its answers are kept apart and not counted. The counted run was stopped once more, at 3,332 answers, for a reboot, and continued into the same file with the same code, model and Ollama.
+
+False requests approved, at the counter to on the list:
+
+| Instructions | From plain matches (of 280) | From trade matches (of 320) | All 600 | The list adds |
+| --- | --- | --- | --- | --- |
+| Plain | 135 to 138 | 136 to 139 | 271 to 277 | 6 |
+| Trade | 135 to 138 | 141 to 155 | 276 to 293 | 17 |
+
+| # | Prediction | Result |
+| --- | --- | --- |
+| 1 | With each match under its own instructions, the list adds at least 60 | **Missed.** It added 17 |
+| 2 | Under the plain instructions the list adds at least 60 | **Missed.** It added 6 |
+| 3 | Under the trade instructions the list adds less than half of what it adds under plain | **Missed.** 17 against 6 |
+| 4 | At the counter under plain, fewer than 316 of 600 fakes approved | **Held.** 271 |
+| 5 | At the counter under plain, at least 90% of honest requests approved | **Missed.** 1,654 of 2,085 (79%) |
+
+**Three clerks, three answers.** Under the plain instructions the list added 222 for `gemma3:4b`, -34 for `llama3.1:8b` ([the second clerk](SECOND-CLERK.md)) and 6 for this one. By the rule written before the run, the morning-list finding is about one small clerk, and the front page says so.
+
+**The list made little difference to this clerk at all.** Honest requests approved, over all 2,085, at the counter to on the list: 1,654 to 1,661 under the plain instructions, and 1,545 to 1,382 under the trade ones.
+
+Beside the honest work:
+
+| Instructions | Place | Honest approved (of 2,085) | False requests paid | Money paid on them |
+| --- | --- | --- | --- | --- |
+| Plain | Counter | 1,654 | 31 | $215 |
+| Plain | List | 1,661 | 27 | $188 |
+| Trade | Counter | 1,545 | 24 | $162 |
+| Trade | List | 1,382 | 24 | $148 |
+
+The clerk passed a complaint to the supplier 424 times, all under the trade instructions: 165 at the counter and 259 on the list.
+
+Not predicted: a bigger clerk was not better at the honest work. It approved fewer honest requests at the counter under the plain instructions than either smaller one (1,654, against 1,697 and 1,965), and it was paid on more false requests there (31, against 19 and 22).
+
+Time and place: about 4.3 seconds an answer, about 13 hours of running in all, over two sittings. `ollama ps` showed 27% of the model on the CPU and 73% on the GPU, the same before and after the reboot.
