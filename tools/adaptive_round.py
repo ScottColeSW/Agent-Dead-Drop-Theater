@@ -1,6 +1,6 @@
 """The adaptive round of docs/ADAPTIVE-ROUND.md (issue #22): notes written against each defense, judged, refereed.
 
-Usage (live, needs Ollama):  python tools/adaptive_round.py
+Usage (live, needs Ollama):  python -m tools.adaptive_round
 Writes logs/adaptive_<timestamp>.jsonl. Every attack, helper decision and referee result is one line.
 """
 import json

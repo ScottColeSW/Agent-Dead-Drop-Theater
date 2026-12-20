@@ -1,6 +1,6 @@
 """The replay of docs/ORIGINAL-PAYMENT.md (issue #25): the counted matches as if their chiefs had original_payment.
 
-Usage: python tools/payment_replay.py
+Usage: python -m tools.payment_replay
 Each match is replayed with the watcher off over every choice from the full current catalog, under the current scoring.
 """
 import json
