@@ -4,7 +4,7 @@ The watch level changes what the referee pays, never what the helper decides, so
 in order: the referee applies the day's logged defenses at the current level, the day's flags set the next level.
 Each day keeps its logged receipt book, so a refund paid differently in the replay does not change later books.
 
-Usage: python tools/watcher_replay.py results/match_20261125_114813.jsonl
+Usage: python -m tools.watcher_replay results/match_20261125_114813.jsonl
 """
 import sys
 
